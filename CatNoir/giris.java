@@ -3,14 +3,22 @@
 //Oyunun amacı, çocukları güvenli bir şekilde bulmak ve onları ailelerine geri getirmektir.
 
 
-//Çizer: Nisa Medine Kuzay (202507012099)
-//Backend: Sude Tandoğan (202507012085)
+//Harita çizeri: Nisa Medine Kuzay (202507012099)
+//Karakter çizimleri: Sude Tandoğan (202507012085)
+//Karakter fikirleri: Nisa ve Sude
+//Backend yazılımcı: Sude Tandoğan (202507012085)
+//Frontend yazılımcı: 
 //Yazar: Nisa ve Sude
+//Müzikler:
+//Ses ve diyalog efektleri:
+//Kalite kontrol:
 
 
 import javax.swing.*;
 import java.awt.*;
 import java.swing.border.*;
+
+
 
 
 
