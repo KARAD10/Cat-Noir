@@ -7,4 +7,4 @@ Sude Tandoğan | 202507012085
 
 Nisa Medine Kuzay | 202507012099
 
-Bora Sözen | 2020507012075
+Bora Sözen | 202507012075
