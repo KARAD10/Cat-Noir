@@ -645,6 +645,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
 // Kaynaklar:
 // https://www.javalimit.com/game-java/
+// https://codingtechroom.com/tutorial/java-creating-rpg-inventory-system-java
 // https://gamedesigning.org/learn/java/
 // https://github.com/topics/java-game
 // https://docs.oracle.com/javase/tutorial/2d/basic2d/index.html

@@ -4,14 +4,26 @@
 
 
 //Harita çizeri: Nisa Medine Kuzay (202507012099)
-//Karakter çizimleri: Sude Tandoğan (202507012085)
-//Karakter fikirleri: Nisa ve Sude
+
+//Odalar (pony.town ile yapılmıştır): Nisa Medine Kuzay (202507012099)
+
+//Karakter çizimleri (çocuklar hariç): Sude Tandoğan (202507012085)
+
+//Karakter animasyon: Sude Tandoğan (202507012085)
+
 //Backend yazılımcı: Sude Tandoğan (202507012085)
-//Frontend yazılımcı: 
-//Yazar: Nisa ve Sude
-//Müzikler:
-//Ses ve diyalog efektleri:
-//Kalite kontrol:
+
+//Frontend yazılımcı: Bora Sözen (202507012075)
+
+//Yazar: Sude Tandoğan (202507012085)
+
+//Fikir: Nisa Medine Kuzay (202507012099)
+
+//Müzik ve ambiyans: Bora Sözen (202507012075)
+
+//Ses ve diyalog efektleri: Bora Sözen (202507012075)
+
+//Kalite kontrol: Bora Sözen (202507012075)
 
 
 import javax.swing.*;
