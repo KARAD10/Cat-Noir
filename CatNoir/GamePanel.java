@@ -3,6 +3,9 @@ import javax.swing.Timer;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.io.File;
+import javax.imageio.ImageIO;
 
 public class GamePanel extends JPanel implements ActionListener {
 
@@ -13,7 +16,7 @@ public class GamePanel extends JPanel implements ActionListener {
     static final int GUN_SAYISI = 4;
     static final int GUN_SONU_DAKIKA = 27 * 60; // 03:00
 
-    static final int GEZIN = 0, DIYALOG = 1, PANO = 2, UYU_SOR = 3, OZET = 4, SON = 5;
+    static final int GEZIN = 0, DIYALOG = 1, PANO = 2, UYU_SOR = 3, OZET = 4, SON = 5, ENVANTER = 6;
     int durum = OZET;
 
     Timer timer = new Timer(16, this);
@@ -33,11 +36,19 @@ public class GamePanel extends JPanel implements ActionListener {
     String mesaj = "Gün 1, saat 06:00.\nKasabada yine bir çocuk kayboldu. Kafeye, eve ve süpermarkete bakmak iyi bir başlangıç olur.";
     Nesne aktifNesne = null;
 
+    Image idleResim, yuruResim1, yuruResim2;
+    HashMap<Integer, Image> delilResimleri = new HashMap<>();
+    HashMap<Integer, String> delilNotlari = new HashMap<>();
+    boolean yuruyor = false, sagaBakiyor = true;
+    int animSayac = 0;
+    int envanterSecim = 0;
+
     public GamePanel() {
         setPreferredSize(new Dimension(W, H));
         setFocusable(true);
         delilleriKur();
         odalariKur();
+        resimleriYukle();
 
         addKeyListener(new KeyAdapter() {
             public void keyPressed(KeyEvent e) { tusBasildi(e.getKeyCode()); }
@@ -48,6 +59,8 @@ public class GamePanel extends JPanel implements ActionListener {
         });
         timer.start();
     }
+
+
 
 
 
@@ -127,22 +140,29 @@ public class GamePanel extends JPanel implements ActionListener {
         odalar.add(depo);
     }
 
+    Image resimAc(String yol) {
+        try {
+            File f = new File(yol);
+            if (f.exists()) return ImageIO.read(f);
+        } catch (Exception e) {
+            System.out.println("Resim açılamadı: " + yol);
+        }
+        return null;
+    }
+
+    void resimleriYukle() {
+        idleResim = resimAc("resimler/idle.png");
+        yuruResim1 = resimAc("resimler/yuru1.png");
+        yuruResim2 = resimAc("resimler/yuru2.png");
+        for (Delil d : delilListesi) {
+            delilResimleri.put(d.id, resimAc("resimler/delil" + d.id + ".png"));
+        }
+    }
+
     Delil delilBul(int id) {
         for (Delil d : delilListesi) if (d.id == id) return d;
         return null;
     }
-
-
-
-
-
-
-
-
-
-
-
-
 
     // Oyun döngüsü
 
@@ -161,6 +181,12 @@ public class GamePanel extends JPanel implements ActionListener {
         if (yukari) dy -= HIZ;
         if (asagi) dy += HIZ;
 
+        yuruyor = dx != 0 || dy != 0;
+        if (dx > 0) sagaBakiyor = true;
+        if (dx < 0) sagaBakiyor = false;
+        if (yuruyor) animSayac++;
+        else animSayac = 0;
+
         oyuncu.x += dx;
         if (carpisma()) oyuncu.x -= dx;
         oyuncu.y += dy;
@@ -170,7 +196,7 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     boolean carpisma() {
-        if (oyuncu.x < 20 || oyuncu.y < 20 || oyuncu.x > W - 52 || oyuncu.y > H - 52) return true;
+        if (oyuncu.x < 20 || oyuncu.y < 20 || oyuncu.x > W - 20 - oyuncu.width || oyuncu.y > H - 20 - oyuncu.height) return true;
         for (Nesne n : odalar.get(suankiOda).nesneler) {
             if (gun >= n.gerekenGun && n.alan.intersects(oyuncu)) return true;
         }
@@ -240,9 +266,6 @@ public class GamePanel extends JPanel implements ActionListener {
 
 
 
-
-
-
     // Etkileşim
 
     boolean yakin(Nesne n) {
@@ -277,6 +300,7 @@ public class GamePanel extends JPanel implements ActionListener {
         for (int id : n.delilIdler) {
             if (!envanter.contains(id)) {
                 envanter.add(id);
+                delilNotlari.put(id, n.metin);
                 metin += "\n[Envantere eklendi: " + delilBul(id).ad + "]";
             }
         }
@@ -300,10 +324,7 @@ public class GamePanel extends JPanel implements ActionListener {
             durum = GEZIN;
         }
         aktifNesne = null;
-
     }
-
-
 
 
 
@@ -329,6 +350,10 @@ public class GamePanel extends JPanel implements ActionListener {
                 Nesne n = yakinNesne();
                 if (n != null) etkilesim(n);
             }
+            if (k == KeyEvent.VK_I) {
+                durum = ENVANTER;
+                envanterSecim = 0;
+            }
         } else if (durum == DIYALOG || durum == OZET) {
             if (k == KeyEvent.VK_E || k == KeyEvent.VK_ENTER || k == KeyEvent.VK_SPACE) diyalogKapat();
         } else if (durum == UYU_SOR) {
@@ -336,7 +361,19 @@ public class GamePanel extends JPanel implements ActionListener {
             else if (k == KeyEvent.VK_ESCAPE) durum = GEZIN;
         } else if (durum == PANO) {
             panoTus(k);
+        } else if (durum == ENVANTER) {
+            envanterTus(k);
         }
+    }
+
+    void envanterTus(int k) {
+        int adet = envanter.size();
+        if (k == KeyEvent.VK_ESCAPE || k == KeyEvent.VK_I) durum = GEZIN;
+        else if (adet == 0) return;
+        else if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_A) envanterSecim = (envanterSecim + adet - 1) % adet;
+        else if (k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_D) envanterSecim = (envanterSecim + 1) % adet;
+        else if (k == KeyEvent.VK_UP || k == KeyEvent.VK_W) envanterSecim = Math.max(0, envanterSecim - 4);
+        else if (k == KeyEvent.VK_DOWN || k == KeyEvent.VK_S) envanterSecim = Math.min(adet - 1, envanterSecim + 4);
     }
 
     void tusBirakildi(int k) {
@@ -386,12 +423,6 @@ public class GamePanel extends JPanel implements ActionListener {
 
 
 
-
-
-
-
-
-
     // Çizim
 
     protected void paintComponent(Graphics g0) {
@@ -409,6 +440,7 @@ public class GamePanel extends JPanel implements ActionListener {
         hudCiz(g);
         if (durum == DIYALOG || durum == OZET || durum == UYU_SOR) kutuCiz(g);
         if (durum == PANO) panoCiz(g);
+        if (durum == ENVANTER) envanterCiz(g);
     }
 
     void odaCiz(Graphics2D g) {
@@ -449,24 +481,34 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     void oyuncuCiz(Graphics2D g) {
-        g.setColor(new Color(230, 140, 40));
-        g.fillRect(oyuncu.x, oyuncu.y, oyuncu.width, oyuncu.height);
-        g.fillPolygon(new int[]{oyuncu.x, oyuncu.x + 8, oyuncu.x}, new int[]{oyuncu.y, oyuncu.y, oyuncu.y - 10}, 3);
-        g.fillPolygon(new int[]{oyuncu.x + 32, oyuncu.x + 24, oyuncu.x + 32}, new int[]{oyuncu.y, oyuncu.y, oyuncu.y - 10}, 3);
-        g.setColor(Color.BLACK);
-        g.fillRect(oyuncu.x + 8, oyuncu.y + 10, 4, 4);
-        g.fillRect(oyuncu.x + 20, oyuncu.y + 10, 4, 4);
+        Image resim = idleResim;
+        if (yuruyor) {
+            resim = (animSayac / 10) % 2 == 0 ? yuruResim1 : yuruResim2;
+        }
+        if (resim == null) {
+            // resim bulunamazsa eski turuncu kutu çizilir
+            g.setColor(new Color(230, 140, 40));
+            g.fillRect(oyuncu.x, oyuncu.y, oyuncu.width, oyuncu.height);
+            return;
+        }
+        int gen = resim.getWidth(null), yuk = resim.getHeight(null);
+        if (sagaBakiyor) {
+            g.drawImage(resim, oyuncu.x, oyuncu.y, oyuncu.x + oyuncu.width, oyuncu.y + oyuncu.height, 0, 0, gen, yuk, null);
+        } else {
+            // sola bakarken resim aynalanır
+            g.drawImage(resim, oyuncu.x + oyuncu.width, oyuncu.y, oyuncu.x, oyuncu.y + oyuncu.height, 0, 0, gen, yuk, null);
+        }
     }
 
     void hudCiz(Graphics2D g) {
         String saat = String.format("%02d:%02d", (dakika / 60) % 24, dakika % 60);
         g.setColor(new Color(0, 0, 0, 150));
-        g.fillRect(25, 25, 470, 28);
+        g.fillRect(25, 25, 560, 28);
         g.setColor(Color.WHITE);
         g.setFont(new Font("SansSerif", Font.BOLD, 14));
         g.drawString(odalar.get(suankiOda).ad + "   Gün " + gun + "   " + saat
                 + "   Delil: " + envanter.size() + "/" + delilListesi.size()
-                + "   Kayıp çocuk: " + kayipCocuk, 35, 44);
+                + "   Kayıp çocuk: " + kayipCocuk + "   I: envanter", 35, 44);
     }
 
     void kutuCiz(Graphics2D g) {
@@ -493,13 +535,16 @@ public class GamePanel extends JPanel implements ActionListener {
             int x = 60 + i * 118, y = 100;
             g.setColor(new Color(190, 150, 100));
             g.fillRect(x, y, 105, 120);
+            if (pano[i] == 0) {
+                g.setColor(Color.BLACK);
+                g.drawString("Boş", x + 8, y + 25);
+            } else {
+                delilCiz(g, pano[i], x, y, 105, 120);
+            }
             g.setColor(i == panoSlot ? Color.YELLOW : Color.BLACK);
             g.setStroke(new BasicStroke(i == panoSlot ? 4 : 1));
             g.drawRect(x, y, 105, 120);
             g.setStroke(new BasicStroke(1));
-            g.setColor(Color.BLACK);
-            String yazi = pano[i] == 0 ? "Boş" : delilBul(pano[i]).ad;
-            metinCiz(g, yazi, x + 8, y + 25, 90);
         }
 
         g.setColor(Color.WHITE);
@@ -512,6 +557,51 @@ public class GamePanel extends JPanel implements ActionListener {
         }
         g.setColor(Color.LIGHT_GRAY);
         g.drawString("Sol/Sağ: kutu     Yukarı/Aşağı: delil seç     ENTER: yerleştir     BACKSPACE: boşalt     ESC: kapat", 40, 570);
+    }
+
+    void delilCiz(Graphics2D g, int id, int x, int y, int w, int h) {
+        Image resim = delilResimleri.get(id);
+        if (resim != null) {
+            g.drawImage(resim, x, y, w, h, null);
+        } else {
+            g.setColor(new Color(235, 230, 210));
+            g.fillRect(x, y, w, h);
+            g.setColor(Color.BLACK);
+            metinCiz(g, delilBul(id).ad, x + 6, y + 20, w - 12);
+        }
+    }
+
+    void envanterCiz(Graphics2D g) {
+        g.setColor(new Color(30, 30, 40, 235));
+        g.fillRect(40, 40, 720, 520);
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("SansSerif", Font.BOLD, 20));
+        g.drawString("Envanter", 70, 80);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        for (int i = 0; i < delilListesi.size(); i++) {
+            int x = 70 + (i % 4) * 170;
+            int y = 100 + (i / 4) * 130;
+            g.setColor(new Color(60, 60, 75));
+            g.fillRect(x, y, 150, 110);
+            if (i < envanter.size()) {
+                delilCiz(g, envanter.get(i), x, y, 150, 110);
+            }
+            g.setColor(i == envanterSecim ? Color.YELLOW : Color.GRAY);
+            g.setStroke(new BasicStroke(i == envanterSecim ? 4 : 1));
+            g.drawRect(x, y, 150, 110);
+            g.setStroke(new BasicStroke(1));
+        }
+        if (!envanter.isEmpty()) {
+            int id = envanter.get(envanterSecim);
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("SansSerif", Font.BOLD, 16));
+            g.drawString(delilBul(id).ad, 70, 390);
+            g.setFont(new Font("SansSerif", Font.PLAIN, 15));
+            metinCiz(g, delilNotlari.get(id), 70, 418, 640);
+        }
+        g.setColor(Color.LIGHT_GRAY);
+        g.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        g.drawString("WASD ya da oklar: gez     I ya da ESC: kapat", 70, 540);
     }
 
     void sonCiz(Graphics2D g) {
@@ -539,9 +629,6 @@ public class GamePanel extends JPanel implements ActionListener {
         }
     }
 }
-
-
-
 
 
 
