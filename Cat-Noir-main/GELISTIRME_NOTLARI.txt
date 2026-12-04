@@ -1,0 +1,19 @@
+CAT NOIR - ARAYUZ VE CARPISMA GUNCELLEMESI
+
+Bu surumde:
+- Bina cizimleri karakterin haritadaki Y konumuna gore siralanir. Boylece kedi binalarin onunde/arkasinda dogru gorunur.
+- Bina carpisma alanlari otomatik tahmin edilmek yerine GamePanel icinde haritaya gore tanimlanir.
+- Agac engelleri agac tacina degil govde bolgesine yerlestirilir.
+- Kasaba ve kasaba disindaki otobus/durak alanlarina carpisma eklenmistir.
+- Iskele cevresindeki su engelleri iskele kenarlarina yaklastirilmistir.
+- Oyun arayuzu keskin koseli bej panellere ve monospaced piksel hissiyatli yaziya gecmistir.
+- Sol ustte gun ve saat, sag ustte envanter ve ayarlar ikonlari vardir.
+- Envanter ikonu 5x3 bos slot panelini acar; ESC veya canta ikonu kapatir.
+- Oyun saati aktif oynanis sirasinda saniyede bir oyun dakikasi ilerler.
+
+Derleme:
+mkdir -p out
+javac -encoding UTF-8 -d out src/GameFiles/*.java
+java -cp out:. GameFiles.Main
+
+Not: Bu surumde envanter slotlari arayuz taslagidir; delil ekleme ve kaydetme sonraki asamada baglanacaktir.

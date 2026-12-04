@@ -14,6 +14,14 @@ public class OyunDurumu {
     public void setEkran(Ekran yeniEkran) { ekran = yeniEkran; }
     public int getGun() { return gun; }
     public int getDakika() { return dakika; }
+    public void dakikaIlerle() {
+        dakika++;
+        if (dakika >= 24 * 60) dakika = 0;
+    }
+    public void yeniGun() {
+        gun++;
+        dakika = 6 * 60;
+    }
     public boolean isMuzikAcik() { return muzikAcik; }
     public void setMuzikAcik(boolean acik) { muzikAcik = acik; }
     public boolean isWasdKontrol() { return wasdKontrol; }
