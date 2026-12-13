@@ -11,6 +11,7 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        Runtime.getRuntime().addShutdownHook(new Thread(MuzikYonetici::kapat));
         SwingUtilities.invokeLater(() -> {
             JFrame pencere = new JFrame("Cat Noir");
             GamePanel oyunPaneli = new GamePanel();

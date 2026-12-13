@@ -42,10 +42,11 @@ public class Harita {
 
     public void binalariCiz(Graphics2D g, Gorseller gorseller, boolean oyuncununOnunde) {
         for (Bina bina : binalar) {
-            // Oyuncu binanin taban cizgisinin altindaysa one gecmis demektir.
-            // Bu durumda bina oyuncudan once cizilir; oyuncu arkasindaysa bina sonra cizilir.
-            boolean oyuncuBinaninOnunde = bina.getTabanY() <= oyuncuY;
-            if (oyuncuBinaninOnunde != oyuncununOnunde) {
+            // Oyuncunun ayak noktasi binanin taban cizgisinin ustundeyse
+            // (yani oyuncu binanin arkasindaysa) bina oyuncunun ustune cizilir.
+            // Oyuncu taban cizgisinin altina, binanin onune gectiyse bina once cizilir.
+            boolean binaOyuncununOnunde = oyuncuY < bina.getTabanY();
+            if (binaOyuncununOnunde == oyuncununOnunde) {
                 bina.ciz(g, gorseller);
             }
         }
@@ -88,6 +89,12 @@ public class Harita {
 
     public boolean herhangiBirGirisAlanindaMi(Oyuncu oyuncu) {
         return girisAlaniBul(oyuncu) != null;
+    }
+
+    public void binaAktifYap(String ad, boolean aktif) {
+        for (Bina bina : binalar) {
+            if (bina.getAd().equals(ad)) bina.setAktif(aktif);
+        }
     }
 
     public String getAd() { return ad; }

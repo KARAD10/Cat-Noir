@@ -18,12 +18,16 @@ public class Gorseller {
 
         Image resim = null;
         try {
-            String yol = "/png/" + dosyaAdi;
+            // Arsivde Turkce karakterler #U0131 seklinde kodlanmis iki delil dosyasi var.
+            String kaynakAdi = dosyaAdi;
+            if ("babaninNotu2.png".equals(dosyaAdi)) kaynakAdi = "baban#U0131nNotu2.png";
+            if ("tavsaninNotu2.png".equals(dosyaAdi)) kaynakAdi = "tavsan#U0131nNotu2.png";
+            String yol = "/png/" + kaynakAdi;
             URL kaynak = getClass().getResource(yol);
             if (kaynak != null) {
                 resim = ImageIO.read(kaynak);
             } else {
-                File dosya = new File("png", dosyaAdi);
+                File dosya = new File("png", kaynakAdi);
                 if (dosya.exists()) {
                     resim = ImageIO.read(dosya);
                 }

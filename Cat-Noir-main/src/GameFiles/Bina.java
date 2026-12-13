@@ -76,7 +76,13 @@ public class Bina {
     public String getAd() { return ad; }
     public String getHedefHarita() { return hedefHarita; }
     public Rectangle getAlan() { return new Rectangle(alan); }
-    public int getTabanY() { return alan.y + alan.height; }
+    public int getTabanY() {
+        // Derinlik siralamasi PNG'nin seffaf bosluguna degil gorunen tabanina
+        // gore yapilir. Ev3 PNG'sinin altinda 19 px seffaf alan vardir.
+        if ("ev3Btn.png".equals(gorselAdi)) return alan.y + 445;
+        if ("ev1Btn.png".equals(gorselAdi)) return alan.y + 421;
+        return alan.y + alan.height;
+    }
     public boolean isAktif() { return aktif; }
     public void setAktif(boolean aktif) { this.aktif = aktif; }
 }

@@ -57,7 +57,7 @@ public class IcMekan {
     }
 
     public void engelEkle(Rectangle alan) {
-        engeller.add(new Rectangle(alan));
+        if (!engeller.contains(alan)) engeller.add(new Rectangle(alan));
     }
 
     public void engelKaldir(Rectangle alan) {

@@ -27,6 +27,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
     private final Gorseller gorseller = new Gorseller();
     private final OyunDurumu oyunDurumu = new OyunDurumu();
+    private final DiyalogYonetici diyalogYonetici = new DiyalogYonetici();
+    private final HikayeAkisi hikayeAkisi = new HikayeAkisi();
     private final Oyuncu oyuncu = new Oyuncu(950, 1450);
 
     private final Harita kasaba = new Harita("Kasaba", "kasaba.png");
@@ -36,23 +38,38 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private double disariDonusX;
     private double disariDonusY;
 
-    private final Rectangle baslaAlan = new Rectangle(620, 330, 170, 70);
-    private final Rectangle ayarlarAlan = new Rectangle(930, 18, 48, 48);
-    private final Rectangle cikisAlan = new Rectangle(620, 425, 170, 65);
+    // Ana menudeki butonlar sagdaki parşomen paneline gore yeniden konumlandirildi.
+    private final Rectangle baslaAlan = new Rectangle(620, 135, 300, 100);
+    private final Rectangle ayarlarAlan = new Rectangle(620, 315, 300, 100);
+    private final Rectangle cikisAlan = new Rectangle(620, 495, 300, 100);
+    // Ayarlar ekraninda sol taraftaki menu.png panelinin icindeki secenek alanlari.
+    private final Rectangle muzikAcikAlan = new Rectangle(245, 250, 105, 55);
+    private final Rectangle muzikKapaliAlan = new Rectangle(365, 250, 115, 55);
+    private final Rectangle wasdAlan = new Rectangle(245, 375, 105, 55);
+    private final Rectangle oklarAlan = new Rectangle(365, 375, 115, 55);
+    private final Rectangle menuDonAlan = new Rectangle(335, 375, 150, 50);
+    private final Rectangle devamAlan = new Rectangle(515, 375, 150, 50);
 
     private boolean baslaUzerinde;
     private boolean ayarlarUzerinde;
     private boolean cikisUzerinde;
     private boolean duraklatildi;
+    // Oyun ayni uygulama oturumu icinde ana menuye donulunce bellekte korunur.
+    private boolean oyunKaydiVar;
     private boolean envanterAcik;
-    private int saatSayaci;
     private final Rectangle cantaAlan = new Rectangle(900, 14, 42, 42);
     private final Rectangle oyunAyarAlan = new Rectangle(950, 14, 42, 42);
     private boolean panoAcik;
     private boolean anahtarAlindi;
     private boolean sifreNotuAlindi;
     private boolean sifreIncelemede;
+    private String incelenenEsya;
     private boolean kurtTutuklandi;
+    private boolean cocukEviGirisSozlendi;
+    private boolean polisHatirlatmaYapildi;
+    private boolean kasaPanelAcik;
+    private final StringBuilder kasaGirilenKod = new StringBuilder(3);
+    private String kasaMesaj = "";
     private final List<String> envanterEsya = new ArrayList<>();
     private final String[] panoEsya = new String[10];
     private static final String ESYA_ANAHTAR = "AnahtarBtn.png";
@@ -104,8 +121,15 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         // KASABA: Binalarin yalnizca fiziksel govdeleri engeldir.
         // Kapi onleri bilerek acik birakildi.
-        kasaba.engelEkle(new Rectangle(205, 23, 361, 390));
-        kasaba.engelEkle(new Rectangle(410, 602, 328, 350));
+        // Ev1 ve Ev3: govde + on cephe tamponu.
+        // Oyuncunun gorunen sprite'i, fiziksel carpisma kutusundan yukarida
+        // basladigi icin yalnizca PNG sinirini engellemek karakterin ust
+        // kisminin duvarin icine girmesine izin veriyordu. On cepheye 58 px
+        // derinlik tamponu ekleyerek karakterin tamamini evin disinda tutuyoruz.
+        kasaba.engelEkle(new Rectangle(205, 23, 361, 464));
+        kasaba.engelEkle(new Rectangle(205, 487, 361, 58));
+        kasaba.engelEkle(new Rectangle(410, 602, 328, 421));
+        kasaba.engelEkle(new Rectangle(410, 1023, 328, 58));
         kasaba.engelEkle(new Rectangle(410, 952, 105, 71));
         kasaba.engelEkle(new Rectangle(632, 952, 106, 71));
         kasaba.engelEkle(new Rectangle(160, 900, 318, 335));
@@ -188,14 +212,16 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         // KAFE: temizlik gorevlisi sol tarafta, tavsan sag servis tezgahinda.
         icMekanlar[0].dekorEkle("temizlikciBtn.png", 55, 405, 68, 146);
-        icMekanlar[0].dekorEkle("tavsanBtn.png", 735, 390, 77, 143);
+        icMekanlar[0].dekorEkle("tavsanBtn.png", 545, 390, 77, 143);
         icMekanlar[0].engelEkle(new Rectangle(95, 145, 125, 100));
         icMekanlar[0].engelEkle(new Rectangle(280, 115, 115, 95));
         icMekanlar[0].engelEkle(new Rectangle(425, 225, 120, 100));
         icMekanlar[0].engelEkle(new Rectangle(95, 330, 125, 100));
         icMekanlar[0].engelEkle(new Rectangle(285, 450, 125, 95));
-        icMekanlar[0].engelEkle(new Rectangle(560, 145, 145, 500));
-        icMekanlar[0].engelEkle(new Rectangle(705, 110, 195, 610));
+        // Sag servis reyonu engel; tezgahin onundeki dar koridor acik kalir.
+        // Tavsan bu koridora tasindigi icin oyuncu artik yanina ulasabilir.
+        icMekanlar[0].engelEkle(new Rectangle(635, 145, 205, 610));
+        icMekanlar[0].engelEkle(new Rectangle(840, 145, 70, 610));
 
         // MARKET: kasiyer sag alt kasa bolgesinde durur; raflar gecis koridorlarini kapatmaz.
         icMekanlar[3].dekorEkle("kasiyerBtn.png", 675, 560, 66, 143);
@@ -218,8 +244,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[5].engelEkle(new Rectangle(15, 390, 50, 80));
 
         // VROOM OFISI: kurt karakteri kasa tarafinda, sifre notu duvar panosunda.
+        icMekanlar[4].dekorGizle("kasaBtn.png");
         icMekanlar[4].dekorEkle("kurtBtn.png", 18, 150, 104, 186);
-        icMekanlar[4].dekorEkle("kasasifre.png", 135, 95, 56, 49);
         icMekanlar[4].engelEkle(new Rectangle(5, 150, 95, 85));
         // Masanin ust duvari kisaltildi; kasa ve sifre notuna yanlardan ulasilabilir.
         icMekanlar[4].engelEkle(new Rectangle(120, 205, 275, 125));
@@ -251,6 +277,20 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         disariDonusX = oyuncu.getX();
         disariDonusY = oyuncu.getY();
         aktifIcMekan = mekan;
+        if ("DEPO".equals(mekan.getAd())) {
+            hikayeAkisi.ilerle(HikayeAkisi.Asama.DEPO, HikayeAkisi.Asama.COCUKLARI_KURTAR);
+        }
+        // Kayip cocugun evine ilk giriste, odanin durumunu anlatan tek seferlik satir.
+        if ("Kayip Cocugun Evi".equals(mekan.getAd()) && !cocukEviGirisSozlendi) {
+            cocukEviGirisSozlendi = true;
+            diyalogYonetici.baslat("cocukEviIlkGiris",
+                    d("Kedi", "İlginç, her yer darmadağınık, kapı açık, evde ise kimse yok."));
+        }
+        // Polisler geldikten sonraki ikinci ofis ziyaretinde kurt artık odada bulunmaz.
+        if ("Vroom Ofisi".equals(mekan.getAd())
+                && hikayeAkisi.getAsama().ordinal() >= HikayeAkisi.Asama.DESTEK.ordinal()) {
+            kurtuOfistenKaldir();
+        }
         panoAcik = false;
         oyuncu.setKonum(mekan.getBaslangicX(), mekan.getBaslangicY());
         yakinBina = null;
@@ -270,8 +310,10 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
     private void oyunDongusu() {
+        muzikGuncelle();
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.OYUN
-                && !duraklatildi && !envanterAcik) {
+                && !duraklatildi && !envanterAcik && !panoAcik
+                && !sifreIncelemede && !kasaPanelAcik && !diyalogYonetici.aktifMi()) {
             int dx = (sag ? 1 : 0) - (sol ? 1 : 0);
             int dy = (asagi ? 1 : 0) - (yukari ? 1 : 0);
 
@@ -285,7 +327,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 }
                 yakinGiris = kapiGecisKilitli
                         ? null : aktifHarita.girisAlaniBul(oyuncu);
-                if (yakinGiris != null && yakinGiris.getHedefHarita() != null) {
+                if (yakinGiris != null && yakinGiris.getHedefHarita() != null
+                        && binaGirisIzinli(yakinGiris)) {
                     IcMekan mekan = icMekanBul(yakinGiris.getHedefHarita());
                     if (mekan != null) {
                         icMekanaGir(mekan);
@@ -302,11 +345,6 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 }
             }
 
-            saatSayaci++;
-            if (saatSayaci >= 60) {
-                oyunDurumu.dakikaIlerle();
-                saatSayaci = 0;
-            }
         } else {
             oyuncu.dur();
         }
@@ -348,51 +386,100 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
             g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
         }
 
-        g.setColor(new Color(35, 24, 18, 220));
-        g.setFont(new Font("Serif", Font.BOLD, 64));
-        g.drawString("CAT NOIR", 560, 190);
+        // Maskot ve baslik ornek tasarimdaki gibi sol kolonda yer alir.
         Image kedi = gorseller.yukle("girissayfasikedimaskot.png");
-        if (kedi != null) g.drawImage(kedi, 250, 285, 285, 253, null);
-        butonCiz(g, "baslaBtn.png", baslaAlan, baslaUzerinde);
+        if (kedi != null) g.drawImage(kedi, 55, 65, 455, 405, null);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 67));
+        g.setColor(new Color(15, 35, 35, 210));
+        g.drawString("CAT NOIR", 66, 585);
+        g.setColor(Color.WHITE);
+        g.drawString("CAT NOIR", 62, 580);
+
+        // Hikaye tamamlandiginda ana menu bir tesekkur/kredi ekranina donusur.
+        // Bu ekranda Oyna ve Ayarlar kullanilmaz; yalnizca Cikis kalir.
+        if (hikayeAkisi.tamamlandiMi()) {
+            bitisMenusuCiz(g);
+            return;
+        }
+
+        // Oyun daha once baslatildiysa Oyna yerine Devam Et gosterilir.
+        String baslaButonu = oyunKaydiVar ? "devamBtn.png" : "oynaBtn.png";
+        butonCiz(g, baslaButonu, baslaAlan, baslaUzerinde);
         butonCiz(g, "ayarlarBtn.png", ayarlarAlan, ayarlarUzerinde);
         butonCiz(g, "cikisBtn.png", cikisAlan, cikisUzerinde);
     }
 
-    private void ayarlarCiz(Graphics2D g) {
-        anaMenuArkaPlan(g);
-        menuPaneli(g, "AYARLAR");
-        g.setColor(Color.WHITE);
-        g.setFont(new Font("SansSerif", Font.BOLD, 24));
-        g.drawString("Muzik", 390, 330);
-        secenekCiz(g, 600, 320, oyunDurumu.isMuzikAcik(), "Acik");
-        secenekCiz(g, 720, 320, !oyunDurumu.isMuzikAcik(), "Kapali");
-        g.drawString("Kontroller", 390, 410);
-        secenekCiz(g, 600, 400, oyunDurumu.isWasdKontrol(), "WASD");
-        secenekCiz(g, 720, 400, !oyunDurumu.isWasdKontrol(), "Oklar");
-        g.drawString("Geri donmek icin ESC tusuna bas.", 390, 520);
+    private void bitisMenusuCiz(Graphics2D g) {
+        // Sag parsomendeki butonlarin yerini kapanis mesaji ve ekip bilgileri alir.
+        String[] satirlar = {
+                "Oynadığınız için",
+                "teşekkürler.",
+                "",
+                "Sude T: Backend ve hikaye",
+                "Nisa M: Frontend ve çizimler",
+                "Bora S: Frontend ve müzikler"
+        };
+        g.setColor(new Color(72, 48, 32));
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 21));
+        ortaliMetinCiz(g, satirlar[0], 745, 225);
+        ortaliMetinCiz(g, satirlar[1], 745, 260);
+
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
+        ortaliMetinCiz(g, satirlar[3], 745, 355);
+        ortaliMetinCiz(g, satirlar[4], 745, 405);
+        ortaliMetinCiz(g, satirlar[5], 745, 455);
+
+        butonCiz(g, "cikisBtn.png", cikisAlan, cikisUzerinde);
     }
 
-    private void anaMenuArkaPlan(Graphics2D g) {
+    private void ortaliMetinCiz(Graphics2D g, String yazi, int merkezX, int y) {
+        int x = merkezX - g.getFontMetrics().stringWidth(yazi) / 2;
+        g.drawString(yazi, x, y);
+    }
+
+    private void ayarlarCiz(Graphics2D g) {
         Image arkaPlan = gorseller.yukle("girissayfabg.png");
         if (arkaPlan != null) g.drawImage(arkaPlan, 0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, null);
-        menuPaneli(g, "");
+        else {
+            g.setColor(new Color(35, 55, 42));
+            g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
+        }
+
+        // Ayarlarda maskot ve CAT NOIR basligi gizlenir; menu.png sol parşomen olur.
+        Image ayarlarPaneli = gorseller.yukle("menu.png");
+        if (ayarlarPaneli != null) g.drawImage(ayarlarPaneli, 12, 65, 500, 580, null);
+
+        ayarMetni(g, "AYARLAR", 82, 180, 30, true);
+        ayarMetni(g, "MUZIK", 82, 270, 22, false);
+        secenekCiz(g, 250, 250, oyunDurumu.isMuzikAcik(), "ACIK");
+        secenekCiz(g, 370, 250, !oyunDurumu.isMuzikAcik(), "KAPALI");
+        ayarMetni(g, "HAREKET", 82, 395, 22, false);
+        secenekCiz(g, 250, 375, oyunDurumu.isWasdKontrol(), "WASD");
+        secenekCiz(g, 370, 375, !oyunDurumu.isWasdKontrol(), "OKLAR");
+        ayarMetni(g, "ANA MENUYE DONMEK ICIN ESC", 82, 555, 13, false);
+
+        // Sag taraftaki butonlar korunur; Devam Et mevcut oturumu surdurur.
+        String baslaButonu = oyunKaydiVar && !hikayeAkisi.tamamlandiMi()
+                ? "devamBtn.png" : "oynaBtn.png";
+        butonCiz(g, baslaButonu, baslaAlan, baslaUzerinde);
+        butonCiz(g, "ayarlarBtn.png", ayarlarAlan, ayarlarUzerinde);
+        butonCiz(g, "cikisBtn.png", cikisAlan, cikisUzerinde);
     }
 
-    private void menuPaneli(Graphics2D g, String baslik) {
-        g.setColor(new Color(20, 20, 24, 225));
-        g.fillRoundRect(300, 210, 600, 390, 24, 24);
-        g.setColor(new Color(210, 180, 120));
-        g.setStroke(new BasicStroke(4));
-        g.drawRoundRect(300, 210, 600, 390, 24, 24);
-        g.setFont(new Font("Serif", Font.BOLD, 42));
-        g.drawString(baslik, 390, 275);
+    private void ayarMetni(Graphics2D g, String yazi, int x, int y, int boyut, boolean baslik) {
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, boyut));
+        g.setColor(new Color(72, 48, 32));
+        g.drawString(yazi, x + 2, y + 2);
+        g.setColor(baslik ? new Color(255, 255, 245) : new Color(250, 244, 224));
+        g.drawString(yazi, x, y);
     }
 
     private void secenekCiz(Graphics2D g, int x, int y, boolean secili, String yazi) {
-        g.setColor(secili ? new Color(220, 175, 75) : Color.WHITE);
+        g.setStroke(new BasicStroke(3));
+        g.setColor(secili ? new Color(220, 175, 75) : new Color(255, 255, 245));
         g.drawOval(x, y, 22, 22);
         if (secili) g.fillOval(x + 5, y + 5, 12, 12);
-        g.drawString(yazi, x + 32, y + 20);
+        ayarMetni(g, yazi, x + 31, y + 19, 16, false);
     }
 
     private void oyunEkraniCiz(Graphics2D g) {
@@ -416,16 +503,13 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
         dunya.dispose();
 
-        String saat = String.format("%02d:%02d", oyunDurumu.getDakika() / 60,
-                oyunDurumu.getDakika() % 60);
-        pixelPanelCiz(g, 14, 14, 430, 48);
-        pixelYazi(g, bolum + "  |  GUN " + oyunDurumu.getGun() + "  |  " + saat,
-                27, 44, 17);
+        pixelPanelCiz(g, 14, 14, 360, 48);
+        pixelYazi(g, bolum, 27, 44, 17);
 
         // Sag ustte sabit envanter ve ayarlar simgeleri.
         Image canta = gorseller.yukle("cantaBtn.png");
         if (canta != null) g.drawImage(canta, cantaAlan.x, cantaAlan.y, cantaAlan.width, cantaAlan.height, null);
-        Image ayar = gorseller.yukle("ayarlarBtn.png");
+        Image ayar = gorseller.yukle("ayarlarIcon.png");
         if (ayar != null) g.drawImage(ayar, oyunAyarAlan.x, oyunAyarAlan.y,
                 oyunAyarAlan.width, oyunAyarAlan.height, null);
         pixelPanelCiz(g, cantaAlan.x - 3, cantaAlan.y - 3, 48, 48);
@@ -437,9 +521,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         if (duraklatildi) {
             pixelPanelCiz(g, 300, 230, 400, 270);
-            pixelYazi(g, "DURAKLATILDI", 390, 300, 26);
-            pixelYazi(g, "Devam etmek icin ESC", 365, 370, 17);
-            pixelYazi(g, "Oyundan cikmak icin pencereyi kapat", 325, 410, 13);
+            pixelYazi(g, "OYUN DURAKLATILDI", 345, 300, 20);
+            butonCiz(g, "menuBtn.png", menuDonAlan, false);
+            butonCiz(g, "devamBtn.png", devamAlan, false);
         }
         if (panoAcik) {
             panoVeEnvanterCiz(g);
@@ -447,7 +531,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
             envanterCiz(g);
         }
         if (sifreIncelemede) sifreGoruntuleCiz(g);
-        if (!panoAcik && !envanterAcik && !duraklatildi && etkilesimMumkunMu()) {
+        if (diyalogYonetici.aktifMi()) diyalogCiz(g);
+        if (kasaPanelAcik) kasaPanelCiz(g);
+        if (!kasaPanelAcik && !panoAcik && !envanterAcik && !duraklatildi && !diyalogYonetici.aktifMi() && etkilesimMumkunMu()) {
             pixelPanelCiz(g, 365, 675, 270, 42);
             pixelYazi(g, "G ile etkilesime gec", 405, 702, 15);
         }
@@ -540,29 +626,366 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private void sifreGoruntuleCiz(Graphics2D g) {
         g.setColor(new Color(0, 0, 0, 210));
         g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
-        Image sifre = gorseller.yukle(ESYA_SIFRE);
-        if (sifre != null) {
-            int w = sifre.getWidth(null) * 3 / 2;
-            int h = sifre.getHeight(null) * 3 / 2;
-            pixelPanelCiz(g, (EKRAN_GENISLIK - w - 36) / 2,
-                    (EKRAN_YUKSEKLIK - h - 80) / 2, w + 36, h + 80);
-            g.drawImage(sifre, (EKRAN_GENISLIK - w) / 2,
-                    (EKRAN_YUKSEKLIK - h) / 2 - 8, w, h, null);
-            pixelYazi(g, "ESC: kapat", 445, (EKRAN_YUKSEKLIK + h) / 2 + 22, 14);
+        Image resim = incelenenEsya == null ? null : gorseller.yukle(incelenenEsya);
+        if (resim != null) {
+            int kaynakW = Math.max(1, resim.getWidth(null));
+            int kaynakH = Math.max(1, resim.getHeight(null));
+            // PNG'nin oranini koruyarak ekranda buyuk, okunabilir bir onizleme goster.
+            double olcek = Math.min(2.0, Math.min(680.0 / kaynakW, 500.0 / kaynakH));
+            int w = Math.max(1, (int) (kaynakW * olcek));
+            int h = Math.max(1, (int) (kaynakH * olcek));
+            int x = (EKRAN_GENISLIK - w) / 2;
+            int y = (EKRAN_YUKSEKLIK - h) / 2 - 12;
+            pixelPanelCiz(g, x - 18, y - 18, w + 36, h + 70);
+            g.drawImage(resim, x, y, w, h, null);
+            pixelYazi(g, "ESC veya tikla: kapat", 390, y + h + 35, 14);
         }
     }
 
     private boolean etkilesimMumkunMu() {
-        if (aktifIcMekan == null) return yakinBina != null;
-        Rectangle oyuncuAlani = oyuncu.sinirKutusu();
-        if ("Polis Merkezi".equals(aktifIcMekan.getAd())) {
-            return new Rectangle(95, 65, 115, 100).intersects(oyuncuAlani);
+        return hikayeEtkilesimiMumkunMu() || (aktifIcMekan == null
+                ? yakinBina != null
+                : ("Polis Merkezi".equals(aktifIcMekan.getAd())
+                    && new Rectangle(95, 65, 115, 100).intersects(oyuncu.sinirKutusu()))
+                  || ("Vroom Ofisi".equals(aktifIcMekan.getAd())
+                    && hikayeAkisi.getAsama() == HikayeAkisi.Asama.KASA_SIFRE
+                    && !anahtarAlindi
+                    && new Rectangle(5, 118, 165, 120).intersects(oyuncu.sinirKutusu())));
+    }
+
+    private boolean binaGirisIzinli(Bina bina) {
+        String ad = bina.getAd();
+        HikayeAkisi.Asama asama = hikayeAkisi.getAsama();
+        if ("Kafe".equals(ad)) return asama.ordinal() >= HikayeAkisi.Asama.TAVSAN_SIPARIS.ordinal()
+                && asama.ordinal() < HikayeAkisi.Asama.POLIS.ordinal();
+        if ("Market".equals(ad)) return asama.ordinal() >= HikayeAkisi.Asama.KASIYER.ordinal();
+        if ("Karakol".equals(ad)) return asama.ordinal() >= HikayeAkisi.Asama.POLIS.ordinal();
+        // Ilk ziyaret VROOM asamasinda; ikinci ziyaret ancak telsiz cagrisi
+        // tamamlanip polisler geldikten sonra (DESTEK) acilir.
+        if ("Vroom Ofisi".equals(ad)) return asama == HikayeAkisi.Asama.VROOM
+                || asama.ordinal() >= HikayeAkisi.Asama.DESTEK.ordinal();
+        if ("Kacakcilik Deposu".equals(ad)) return anahtarAlindi
+                && asama.ordinal() >= HikayeAkisi.Asama.DEPO.ordinal();
+        return true;
+    }
+
+    private boolean alanOyuncuyaYakin(Rectangle alan) {
+        return alan.intersects(oyuncu.sinirKutusu());
+    }
+
+    private boolean hikayeEtkilesimiMumkunMu() {
+        if (diyalogYonetici.aktifMi()) return false;
+        HikayeAkisi.Asama a = hikayeAkisi.getAsama();
+        if (aktifIcMekan == null) {
+            if (aktifHarita != kasaba) return false;
+            // Komşu 1 Ev1'de (mor ev), Komşu 2 Ev3'te (mavi ev).
+            // Tetikleyiciler kapı eşiğinin DIŞINDA; oyuncunun alt-gövde
+            // çarpışma kutusu ile kesişecek şekilde tanımlanır.
+            if (a == HikayeAkisi.Asama.KOMSU_1)
+                return alanOyuncuyaYakin(new Rectangle(535, 1015, 145, 130));
+            if (a == HikayeAkisi.Asama.KOMSU_2)
+                return alanOyuncuyaYakin(new Rectangle(325, 460, 145, 130));
+            return false;
         }
-        if ("Vroom Ofisi".equals(aktifIcMekan.getAd())) {
-            return (!sifreNotuAlindi && new Rectangle(110, 65, 115, 125).intersects(oyuncuAlani))
-                    || (!kurtTutuklandi && new Rectangle(0, 145, 125, 190).intersects(oyuncuAlani));
+        String mekan = aktifIcMekan.getAd();
+        if ("Kafe".equals(mekan)) {
+            if (a == HikayeAkisi.Asama.TAVSAN_SIPARIS || a == HikayeAkisi.Asama.TAVSAN_SORGU)
+                return alanOyuncuyaYakin(new Rectangle(520, 380, 120, 170));
+            if (a == HikayeAkisi.Asama.TEMIZLIKCI_ILK || a == HikayeAkisi.Asama.TEMIZLIKCI_SON)
+                return alanOyuncuyaYakin(new Rectangle(45, 395, 90, 160));
         }
+        if ("Supermarket".equals(mekan) && a == HikayeAkisi.Asama.KASIYER)
+            return alanOyuncuyaYakin(new Rectangle(660, 550, 85, 155));
+        if ("Polis Merkezi".equals(mekan) && a == HikayeAkisi.Asama.POLIS)
+            return alanOyuncuyaYakin(new Rectangle(275, 100, 220, 180))
+                    && (!polisHatirlatmaYapildi || envanterEsya.isEmpty());
+        if ("Vroom Ofisi".equals(mekan) && a == HikayeAkisi.Asama.VROOM)
+            return alanOyuncuyaYakin(new Rectangle(0, 140, 130, 205));
+        if ("Vroom Ofisi".equals(mekan) && a == HikayeAkisi.Asama.DESTEK)
+            return alanOyuncuyaYakin(new Rectangle(5, 118, 165, 120));
+        if ("DEPO".equals(mekan) && a == HikayeAkisi.Asama.COCUKLARI_KURTAR)
+            return alanOyuncuyaYakin(new Rectangle(10, 80, 560, 210));
         return false;
+    }
+
+    private void diyalogCiz(Graphics2D g) {
+        DiyalogYonetici.Satir satir = diyalogYonetici.getAktifSatir();
+        if (satir == null) return;
+
+        // Tavsanin konusmasi servis tezgahinin yaninda acilir; diger
+        // karakterlerin diyaloglari mevcut alt paneli kullanmaya devam eder.
+        if (aktifIcMekan != null && "Kafe".equals(aktifIcMekan.getAd())
+                && "Tavşan".equals(satir.getKonusmaci())) {
+            pixelPanelCiz(g, 520, 445, 450, 190);
+            pixelYazi(g, satir.getKonusmaci().toUpperCase(), 545, 480, 16);
+            metniSatirlaraBol(g, satir.getMetin(), 545, 515, 15, 395);
+            pixelYazi(g, "DEVAM: ENTER / SPACE", 710, 610, 11);
+            return;
+        }
+
+        pixelPanelCiz(g, 35, 575, 930, 140);
+        pixelYazi(g, satir.getKonusmaci().toUpperCase(), 65, 615, 17);
+        metniSatirlaraBol(g, satir.getMetin(), 65, 650, 18, 850);
+        pixelYazi(g, "DEVAM: ENTER / SPACE", 690, 695, 12);
+    }
+
+    private void metniSatirlaraBol(Graphics2D g, String metin, int x, int y,
+                                    int fontBoyutu, int maxGenislik) {
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, fontBoyutu));
+        StringBuilder satir = new StringBuilder();
+        int satirY = y;
+        for (String kelime : metin.split(" ")) {
+            String aday = satir.length() == 0 ? kelime : satir + " " + kelime;
+            if (g.getFontMetrics().stringWidth(aday) > maxGenislik && satir.length() > 0) {
+                g.drawString(satir.toString(), x, satirY);
+                satir.setLength(0);
+                satir.append(kelime);
+                satirY += 25;
+            } else {
+                if (satir.length() > 0) satir.append(' ');
+                satir.append(kelime);
+            }
+        }
+        if (satir.length() > 0) g.drawString(satir.toString(), x, satirY);
+    }
+
+    private DiyalogYonetici.Satir d(String kisi, String metin) {
+        return new DiyalogYonetici.Satir(kisi, metin);
+    }
+
+    private void hikayeDiyalogunuBaslat() {
+        switch (hikayeAkisi.getAsama()) {
+            case KOMSU_1 -> diyalogYonetici.baslat("komsu1",
+                    d("Kedi", "(zili çalar)"), d("Komşu 1", "..."),
+                    d("Komşu 1", "Ne var?"),
+                    d("Kedi", "Merhaba efendim, birkaç sorum var, içeri gire-"),
+                    d("Komşu 1", "Ah yine mi sizler!"),
+                    d("Komşu 1", "(Kapıyı şiddetle kapatır.)"), d("Kedi", "..."));
+            case KOMSU_2 -> diyalogYonetici.baslat("komsu2",
+                    d("Kedi", "(zili çalar)"), d("Komşu 2", "Kim ooo?"),
+                    d("Kedi", "Efendim, birkaç soru sormak istiyorum, içeri girebilir miyim?"),
+                    d("Komşu 2", "Ehh, kapıdan konuşsak olmaz mı? Müsait değilim!"),
+                    d("Kedi", "O zaman sorayım, (fısıldayarak) çocuğunuz var mı?"),
+                    d("Komşu 2", "Sen de kimsin be?!"),
+                    d("Kedi", "Yanlış anlamayın lütfen! Polisim, bunun hakkında sorularım var!"),
+                    d("Komşu 2", "Hayır yok."),
+                    d("Kedi", "Peki... kasabadaki çocuk kaçırılma olaylarını biliyor musunuz?"),
+                    d("Komşu 2", "Ah, kim bilmiyor ki?"),
+                    d("Kedi", "Kaybolmadan önce çocukların birileriyle takıldıklarını gördünüz mü?"),
+                    d("Komşu 2", "Hmm..."),
+                    d("Komşu 2", "Hayır?"), d("Komşu 2", "Dur evet-"),
+                    d("Kedi", "Eh-"),
+                    d("Komşu 2", "Bir saniye yazabilir miyim? Konuşmak istemiyorum bu konuyu."),
+                    d("Kedi", "Tabii ki efendim."),
+                    d("Komşu 2", "..."), d("Komşu 2", "..."),
+                    d("Komşu 2", "Buyurun, (defalarca katlanmış bir not verir)"),
+                    d("Kedi", "(Notu açıp okur) Hmm..."),
+                    d("Kedi", "Teşekkürler efendim. İyi akşamlar dilerim."),
+                    d("Kedi", "(Bir not kağıdı ve kalem çıkarır ve okuduklarını yazar.)"));
+            case TAVSAN_SIPARIS -> diyalogYonetici.baslat("tavsanSiparis",
+                    d("Tavşan", "Ah, selam efendim, ne içmek istersiniz? Gününüz nasıl geçti?"),
+                    d("Kedi", "Bir bardak sıcak süt alabilir miyim?"),
+                    d("Tavşan", "Hemen hazırlıyorum!"));
+            case TEMIZLIKCI_ILK -> diyalogYonetici.baslat("temizlikciIlk",
+                    d("Kedi", "Selamlar efendim, kolay gelsin."),
+                    d("Temizlikçi", "Teşekkür ederim."),
+                    d("Kedi", "Bir şeyler mi sıktı canınızı? Maaşınız mı yatmadı, yardımcı olayım."),
+                    d("Temizlikçi", "Geçenlerden bu yana çocuğumu arıyorum."),
+                    d("Kedi", "Ah, kayıp mı oldu? Geçmiş olsun... ben de-"),
+                    d("Temizlikçi", "Herhalde kayıp oldu ki arıyorum."),
+                    d("Kedi", "Yanlış anlamayın lütfen, ben sadece bir-"),
+                    d("Temizlikçi", "Burada kayboldu. Gözümün ucunda kayboldu meleğim..."),
+                    d("Kedi", "Çok özür dilerim efendim. Kamera kayıtlarını isterseniz beraber inceleyelim."),
+                    d("Temizlikçi", "Siz kimsiniz?"),
+                    d("Kedi", "Ben bir sivil polisim, tam da bu konuyu araştırmak için bu kasabaya geldim."),
+                    d("Temizlikçi", "Ah Tanrım! Lütfen küçük kızımı bana sağ salim getirin!"));
+            case TAVSAN_SORGU -> diyalogYonetici.baslat("tavsanSorgu",
+                    d("Tavşan", "Sütünüz hazır efendim! (Sütü masaya koyar)"),
+                    d("Kedi", "Teşekkür ederim. (Parasını verir ve sütten bir yudum alır)"),
+                    d("Kedi", "Buranın sahibi ile görüşme imkanım var mıdır?"),
+                    d("Tavşan", "Buranın sahibi benim efendim, sorunuz nedir?"),
+                    d("Kedi", "Kamera kayıtlarınızı incelemem gereken birtakım nedenler var, müsaade eder misiniz?"),
+                    d("Tavşan", "Ah... onlar... kameralar çocuğun kaçırıldığı gün elektrik kesintisinden do-"),
+                    d("Kedi", "Bir çocuğun kaçırılmasından dolayı bunu istediğimi daha söylemedim bile."),
+                    d("Tavşan", "Efendim..."),
+                    d("Tavşan", "... Bunu tek soran siz değilsiniz, ben de bu yüzden açıkçası söyledim..."),
+                    d("Kedi", "Hanımefendi, yine de diğer kayıtlara bakabilir miyim?"),
+                    d("Tavşan", "Uhh..."),
+                    d("Tavşan", "Elektrik kesintisi diğer kayıtları da silmiş, kaydetmemişim."),
+                    d("Kedi", "... Peki... (Sütünü bitirip tezgaha bardağını yavaşça bırakır)"),
+                    d("Kedi", "Çocuk bu salonda mı kaçırıldı yoksa..."),
+                    d("Tavşan", "Ah hayır tabii ki de, buna izin vermezdim! Temizlikçinin kızıyla abla kardeş gibiydik!"),
+                    d("Kedi", "Hmm, peki nerede kaçırıldı?"),
+                    d("Tavşan", "Benimle en son arka tarafta depoya kargoları diziyorduk, arkamı döndüm baktım ve..."),
+                    d("Kedi", "Çocuk yoktu."),
+                    d("Tavşan", "Evet..."),
+                    d("Kedi", "Hangi kargo şirketi?"),
+                    d("Tavşan", "Her zaman Vroom, başka bir lokal taşımacı yok zaten kasabada efendim."),
+                    d("Kedi", "Peki, kafenin depo kısmına bakan ve kamerası olan başka bir esnaf var mı?"),
+                    d("Tavşan", "Bilmiyorum efendim, hemen arkamızda Minimart var, olsa olsa onda olur."),
+                    d("Kedi", "Teşekkürler, hayırlı işler."));
+            case KASIYER -> diyalogYonetici.baslat("kasiyer",
+                    d("Kedi", "Kolay gelsin hanımefendi, buraya kim bakıyor?"),
+                    d("Kasiyer", "Ah, ben bakıyorum! Şu an rafları dizmekle uğraşıyordum, burada çalışıyorum."),
+                    d("Kedi", "Çok güzel, biraz yardımınıza ihtiyacım olan birtakım konular var."),
+                    d("Kasiyer", "Teşekkürler efendim, nasıl yardımcı olabilirim?"),
+                    d("Kedi", "Ben bir sivil polisim, buradaki yaygınlaşan çocuk kaybolma olaylarını inceliyorum."),
+                    d("Kedi", "Rica etsem dış bina kamera kayıtlarınıza bakabilir miyim?"),
+                    d("Kasiyer", "Dış kameralarımız sürekli sabote edildikleri için onları tamir etmeyi aylar önce bıraktık."),
+                    d("Kedi", "Duyduğuma çok üzüldüm. (Biraz bir şeyler mırıldanır kendince)"),
+                    d("Kedi", "Peki, iç mekan kamera kayıtları mevcut mu?"),
+                    d("Kasiyer", "Tabii ki efendim."),
+                    d("Kasiyer", "Telefonunuz varsa Bluetooth ile hemen kameralara bağlayıp göstereyim isterseniz."),
+                    d("Kedi", "(Telefonunu verir)"), d("Kasiyer", "Bir saniye..."),
+                    d("Kasiyer", "Mevcut kayıtları telefonunuza yükledim. Hayırlı işler efendim."),
+                    d("Kedi", "Teşekkürler."),
+                    d("Kedi", "(Kayıtları tek tek inceler ve önemli bulduğu iki karenin ekran görüntüsünü alır.)"));
+            case TEMIZLIKCI_SON -> diyalogYonetici.baslat("temizlikciSon",
+                    d("Kedi", "Son bir sorum var efendim."),
+                    d("Temizlikçi", "Evet?"),
+                    d("Kedi", "Vroom şirketinin marka rengi nedir?"),
+                    d("Temizlikçi", "Sarı efendim."));
+            case POLIS -> diyalogYonetici.baslat("polis",
+                    d("Kedi", "Zanlılar Vroom şirketiyle çalışıyor gibi görünüyor."),
+                    d("Polis 1", "Delillerinizi yeterince topladınız mı?"),
+                    d("Kedi", "Tabii ki de! Apaçık bir şekilde Vroom şirketi hep ortada!"),
+                    d("Polis 2", "O zaman kasaba dışındaki ofislerine gidin. Artık oraya girebilmeniz için deliller tam."),
+                    d("Kedi", "Siz tetikte olun, her an yardım için sizi çağırabilirim. Ben gidiyorum."),
+                    d("Polis 1", "Dikkatli ol!"), d("Polis 2", "Seni bekliyor olacağız."));
+            case VROOM -> diyalogYonetici.baslat("vroom",
+                    d("Kurt", "Ne var."),
+                    d("Kedi", "Müdür bey, şirketinizin çocuk trafikçiliğinde bir rol üstlendiğini gördük."),
+                    d("Kurt", "Ne saçmalıyorsun sen öyle?"),
+                    d("Kedi", "Delillerimiz tam. Benimle karakola gelmenizi rica ediyorum."),
+                    d("Kurt", "Ben karakola falan gelmiyorum! Hikayelerinizi kendinize saklayın!"),
+                    d("Kedi", "Efendim, lütfen zorluk çıkarmayın-"),
+                    d("Kurt", "Gördüğün her şeyi unut kedicik, hiçbir şey görmedin!"),
+                    d("Kedi", "Ooo, üstleniyoruz ha?"),
+                    d("Kurt", "Seni uyarıyorum, çeneni kapamazsan bir daha pisicik geldiği yere dönemez!"),
+                    d("Kedi", "Peki."));
+            case TELSIZ -> diyalogYonetici.baslat("telsiz",
+                    d("Kedi", "(Telsize bağlanır) Sesim geliyor mu? Kurt yanınızdaysa-"),
+                    d("Polis 1", "Evet geliyor kedi, ne oldu?"),
+                    d("Kedi", "Vroom müdürü beni tehdit etti. Acil desteğe ihtiyacım var."),
+                    d("Polis 2", "Ben şimdi parçalarım o adamı! Yoldayım, geliyorum!"),
+                    d("Kedi", "Yolda kimseyi parçalamadan gel de..."));
+            case DESTEK -> diyalogYonetici.baslat("kasaPolis",
+                    d("Kedi", "Hay- şifre istiyor... Ben ne düşündüm ki?!"),
+                    d("Kedi", "(Telsize bağlanır)"),
+                    d("Kedi", "Sesim geliyor mu? Kurt yanınızdaysa-"),
+                    d("Polis 1", "GÜM GÜM BAM BAM!"),
+                    d("Polis 2", "AMİRİM DÖVME ARTIK ADAM ÖLECEK!"),
+                    d("Polis 1", "GÜM BAM BAM!"),
+                    d("Polis", "AL SANA! BU BİR ÇOCUK İÇİN, BU İKİ ÇOCUK İÇİN, BU 3-"),
+                    d("Polis 2", "ADAM ÖLECEK AMİRİM LÜTFEN! AMİRİM! AMİRİM!"),
+                    d("Polis", "DAHA BİTMEDİ! ARABADAN ÇIKAR ŞUNU EZECEĞİM!"),
+                    d("Kurt", "Heüğ... üüğğ... lütfen dur..."),
+                    d("Polis", "GÜM!"),
+                    d("Polis", "DURMAK YOK! BAM! GÜM!"),
+                    d("Kedi", "Amirim?"),
+                    d("Polis", "ÖF... Yoruldum. Ne var?! Hızlı konuş, dövüşmeye devam etmem lazım!"),
+                    d("Kedi", "Kurt yaşıyor mu?"),
+                    d("Polis", "Öldürmekle meşgulüm onu şu an!"),
+                    d("Polis 2", "Adam boşluğa anlamsızca bakakaldı!"),
+                    d("Polis", "Sor artık soracağını sen de!"),
+                    d("Kedi", "Kurttan kasa şifresini alabilir misiniz?"),
+                    d("Polis", "KASA ŞİFRESİ NE YOKSA TOKAT GELİYOR YİNE!"),
+                    d("Kurt", "Mavi... mor... siyah... (bayılır)"),
+                    d("Polis 2", "ADAM ÖLDÜ! AMİRİM! ADAM ÖLDÜ!"),
+                    d("Kedi", "Her şey yolunda mı-"),
+                    d("Polis", "Kapa telsizi!"),
+                    d("Kedi", "(Telsizi kapatır) Mavi, mor, siyah..."),
+                    d("Kedi", "(Masadaki boş bir kağıda bunları yazar.)"),
+                    d("Kedi", "Ama kasa şifre istiyor... İşe bak. Ne olabilir ki?"));
+            case COCUKLARI_KURTAR -> diyalogYonetici.baslat("cocuklariKurtar",
+                    d("Kedi", "Hadi çocuklar, buradan kaçıyoruz!"));
+            default -> { }
+        }
+    }
+
+    private boolean hikayeEtkilesimiBaslat() {
+        if (!hikayeEtkilesimiMumkunMu()) return false;
+        if (hikayeAkisi.getAsama() == HikayeAkisi.Asama.POLIS && !polisHatirlatmaYapildi) {
+            polisHatirlatmaYapildi = true;
+            diyalogYonetici.baslat("polisHatirlatma",
+                    d("Polis", "Delilleri panoya koymayı unutma kedi."));
+        } else {
+            // Polislerle asil gorusme, envanterdeki butun deliller panoya aktarilinca acilir.
+            if (hikayeAkisi.getAsama() == HikayeAkisi.Asama.POLIS && !envanterEsya.isEmpty())
+                return false;
+            hikayeDiyalogunuBaslat();
+        }
+        repaint();
+        return true;
+    }
+
+    private void diyalogTamamlandi(String sahne) {
+        switch (sahne) {
+            case "komsu1" -> hikayeAkisi.ilerle(HikayeAkisi.Asama.KOMSU_1, HikayeAkisi.Asama.KOMSU_2);
+            case "komsu2" -> {
+                esyaEkle("komsununNotu.png");
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.KOMSU_2, HikayeAkisi.Asama.TAVSAN_SIPARIS);
+            }
+            case "tavsanSiparis" ->
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.TAVSAN_SIPARIS, HikayeAkisi.Asama.TEMIZLIKCI_ILK);
+            case "temizlikciIlk" -> {
+                esyaEkle("babaninNotu1.png");
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.TEMIZLIKCI_ILK, HikayeAkisi.Asama.TAVSAN_SORGU);
+            }
+            case "tavsanSorgu" -> {
+                esyaEkle("tavsaninNotu1.png");
+                esyaEkle("tavsaninNotu2.png");
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.TAVSAN_SORGU, HikayeAkisi.Asama.KASIYER);
+            }
+            case "kasiyer" -> {
+                esyaEkle("kamerakaydi1.png");
+                esyaEkle("kamerakaydi2.png");
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.KASIYER, HikayeAkisi.Asama.TEMIZLIKCI_SON);
+            }
+            case "temizlikciSon" -> {
+                esyaEkle("babaninNotu2.png");
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.TEMIZLIKCI_SON, HikayeAkisi.Asama.POLIS);
+            }
+            case "polis" -> hikayeAkisi.ilerle(HikayeAkisi.Asama.POLIS, HikayeAkisi.Asama.VROOM);
+            case "vroom" -> {
+                // Kurt tehdidinden sonra ekran kararir ve kedi disarida belirir.
+                aktifIcMekan = null;
+                aktifHarita = kasabaDisi;
+                oyuncu.setKonum(1120, 1000);
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.VROOM, HikayeAkisi.Asama.TELSIZ);
+                hikayeDiyalogunuBaslat();
+                kamerayiGuncelle();
+            }
+            case "telsiz" -> {
+                // Polislerin geldigi asama. Ofis ancak bu konusma bitince yeniden acilir.
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.TELSIZ, HikayeAkisi.Asama.DESTEK);
+                aktifHarita = kasabaDisi;
+                aktifIcMekan = null;
+                oyuncu.setKonum(1120, 1000);
+                kamerayiGuncelle();
+            }
+            case "kasaPolis" -> {
+                kurtTutuklandi();
+                // Telsiz diyaloğu tamamen biter bitmez şifre notunu envantere ver.
+                // Böylece oyuncu kasanın şifre panelini açmadan önce ipucunu inceleyebilir.
+                if (!sifreNotuAlindi) {
+                    esyaEkle(ESYA_SIFRE);
+                    sifreNotuAlindi = true;
+                }
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.DESTEK, HikayeAkisi.Asama.KASA_SIFRE);
+            }
+            case "cocuklariKurtar" -> {
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.COCUKLARI_KURTAR, HikayeAkisi.Asama.TAMAMLANDI);
+                kasabaDisi.binaAktifYap("Gemi", true);
+                anaMenuyeDon();
+            }
+            default -> { }
+        }
+        repaint();
+    }
+
+    private void esyaEkle(String dosyaAdi) {
+        if (!envanterEsya.contains(dosyaAdi)) envanterEsya.add(dosyaAdi);
     }
 
     private void butonCiz(Graphics2D g, String dosya, Rectangle alan, boolean uzerinde) {
@@ -575,7 +998,62 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 alan.y - (h - alan.height) / 2, w, h, null);
     }
 
+
+    private void anaMenuyeDon() {
+        // Harita, oda, oyuncu konumu, hikaye asamasi ve envanter sifirlanmaz.
+        // Boylece ana menuden Devam Et secenegi ayni oturumu kaldigi yerden acar.
+        diyalogYonetici.temizle();
+        if (hikayeAkisi.tamamlandiMi()) oyunKaydiVar = false;
+        duraklatildi = false;
+        envanterAcik = false;
+        panoAcik = false;
+        sifreIncelemede = false;
+        kasaPanelAcik = false;
+        sol = sag = yukari = asagi = false;
+        yakinBina = null;
+        yakinGiris = null;
+        oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU);
+        requestFocusInWindow();
+    }
+
+    private void muzikGuncelle() {
+        String dosya;
+        if (oyunDurumu.getEkran() != OyunDurumu.Ekran.OYUN) {
+            dosya = "muzikGirisEkrani.mp3";
+        } else if (aktifIcMekan != null) {
+            dosya = switch (aktifIcMekan.getAd()) {
+                case "Kafe" -> "MuzikKafe.mp3";
+                case "Supermarket" -> "MuzikSupermarket.mp3";
+                case "Vroom Ofisi" -> "MuzikOfis.mp3";
+                case "DEPO" -> "MuzikDepo.mp3";
+                default -> "muzikKasaba1.mp3";
+            };
+        } else {
+            dosya = aktifHarita == kasaba ? "muzikKasaba1.mp3" : "muzikKasaba2.mp3";
+        }
+        MuzikYonetici.guncelle(dosya, oyunDurumu.isMuzikAcik());
+    }
+
+    private void oyunaDevamEt() {
+        if (oyunKaydiVar && !hikayeAkisi.tamamlandiMi()) {
+            // GamePanel icindeki oyun nesneleri bellekte tutuldugu icin
+            // harita, konum, hikaye ve envanter zaten kaldigi yerdedir.
+            duraklatildi = false;
+            envanterAcik = false;
+            panoAcik = false;
+            sifreIncelemede = false;
+            kasaPanelAcik = false;
+            sol = sag = yukari = asagi = false;
+            oyunDurumu.setEkran(OyunDurumu.Ekran.OYUN);
+            requestFocusInWindow();
+        } else {
+            yeniOyunBaslat();
+        }
+    }
+
     private void yeniOyunBaslat() {
+        // Yeni oyun yalnizca ilk kez baslatilirken veya oyuncu yeni oyun isterken sifirlanir.
+        oyunKaydiVar = true;
         // Oyun, kasaba disindaki iskelede baslar.
         aktifHarita = kasabaDisi;
         aktifIcMekan = null;
@@ -588,9 +1066,21 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         anahtarAlindi = false;
         sifreNotuAlindi = false;
         sifreIncelemede = false;
+        incelenenEsya = null;
         kurtTutuklandi = false;
+        cocukEviGirisSozlendi = false;
+        polisHatirlatmaYapildi = false;
+        kasaPanelAcik = false;
+        kasaGirilenKod.setLength(0);
+        kasaMesaj = "";
+        sol = sag = yukari = asagi = false;
+        yakinBina = null;
+        yakinGiris = null;
+        kasabaDisi.binaAktifYap("Gemi", false);
+        hikayeAkisi.sifirla();
+        diyalogYonetici.temizle();
+        icMekanlar[4].dekorGizle("kasaBtn.png");
         icMekanlar[4].dekorEkle("kurtBtn.png", 18, 150, 104, 186);
-        icMekanlar[4].dekorEkle("kasasifre.png", 135, 95, 56, 49);
         icMekanlar[4].engelEkle(new Rectangle(5, 150, 95, 85));
         envanterEsya.clear();
         for (int i = 0; i < panoEsya.length; i++) panoEsya[i] = null;
@@ -600,6 +1090,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
     /** G tusu yalnizca otobus gibi harita nesneleri icin kullanilir. */
     private void binaEtkilesimi() {
+        if (hikayeEtkilesimiBaslat()) return;
         if (aktifIcMekan != null) {
             icMekanEtkilesimi();
             return;
@@ -622,31 +1113,34 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
 
-    /** Ic mekanlarda G tusuyla kullanilabilen pano ve ofis esyalari. */
+    /** Ic mekanlarda G tusuyla kullanilabilen pano ve mevcut kasa etkilesimi. */
     private void icMekanEtkilesimi() {
         Rectangle oyuncuAlani = oyuncu.sinirKutusu();
         if ("Polis Merkezi".equals(aktifIcMekan.getAd())
                 && new Rectangle(95, 65, 115, 100).intersects(oyuncuAlani)) {
             panoAcik = !panoAcik;
             envanterAcik = false;
-        } else if ("Vroom Ofisi".equals(aktifIcMekan.getAd())) {
-            if (!sifreNotuAlindi && new Rectangle(110, 65, 115, 125).intersects(oyuncuAlani)) {
-                sifreNotuAlindi = true;
-                icMekanlar[4].dekorGizle("kasasifre.png");
-                envanterEsya.add(ESYA_SIFRE);
-            } else if (!kurtTutuklandi && new Rectangle(0, 145, 125, 190).intersects(oyuncuAlani)
-                    && !anahtarAlindi) {
-                anahtarAlindi = true;
-                envanterEsya.add(ESYA_ANAHTAR);
-            }
+        } else if ("Vroom Ofisi".equals(aktifIcMekan.getAd())
+                && hikayeAkisi.getAsama() == HikayeAkisi.Asama.KASA_SIFRE
+                && !anahtarAlindi
+                && new Rectangle(5, 118, 165, 120).intersects(oyuncuAlani)) {
+            kasaGirilenKod.setLength(0);
+            kasaMesaj = "3 haneli şifreyi gir.";
+            kasaPanelAcik = true;
         }
     }
 
     /** Hikaye akisi kurdu tutukladiginda bu metot cagrilir; kurt dekoru kaldirilir. */
-    public void kurtTutuklandi() {
-        kurtTutuklandi = true;
+    private void kurtuOfistenKaldir() {
         icMekanlar[4].dekorGizle("kurtBtn.png");
         icMekanlar[4].engelKaldir(new Rectangle(5, 150, 95, 85));
+    }
+
+    public void kurtTutuklandi() {
+        kurtTutuklandi = true;
+        kurtuOfistenKaldir();
+        // Ofis arka planinda zaten bulunan kasa kullanilir; ikinci bir kasa cizilmez.
+        icMekanlar[4].dekorGizle("kasaBtn.png");
         repaint();
     }
 
@@ -654,19 +1148,33 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     public void keyPressed(KeyEvent e) {
         int tus = e.getKeyCode();
         if (tus == KeyEvent.VK_ESCAPE) {
-            if (sifreIncelemede) {
+            if (diyalogYonetici.aktifMi()) return;
+            if (kasaPanelAcik) {
+                kasaPanelAcik = false;
+                kasaGirilenKod.setLength(0);
+            } else if (sifreIncelemede) {
                 sifreIncelemede = false;
+                incelenenEsya = null;
             } else if (panoAcik) {
                 panoAcik = false;
             } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.AYARLAR) {
                 oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU);
+                repaint();
             } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.OYUN) {
                 if (envanterAcik) envanterAcik = false;
                 else duraklatildi = !duraklatildi;
             }
         }
+        if (diyalogYonetici.aktifMi()
+                && (tus == KeyEvent.VK_ENTER || tus == KeyEvent.VK_SPACE)) {
+            String sahne = diyalogYonetici.getAktifSahne();
+            if (diyalogYonetici.ilerlet()) diyalogTamamlandi(sahne);
+            repaint();
+            return;
+        }
+        if (kasaPanelAcik) return;
         if (oyunDurumu.getEkran() != OyunDurumu.Ekran.OYUN || duraklatildi
-                || envanterAcik || panoAcik || sifreIncelemede) return;
+                || envanterAcik || panoAcik || sifreIncelemede || diyalogYonetici.aktifMi()) return;
 
         if (oyunDurumu.isWasdKontrol()) {
             if (tus == KeyEvent.VK_A) sol = true;
@@ -698,27 +1206,48 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         int x = e.getX();
         int y = e.getY();
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU) {
-            if (baslaAlan.contains(x, y)) {
-                yeniOyunBaslat();
+            if (hikayeAkisi.tamamlandiMi()) {
+                if (cikisAlan.contains(x, y)) System.exit(0);
+            } else if (baslaAlan.contains(x, y)) {
+                oyunaDevamEt();
             } else if (ayarlarAlan.contains(x, y)) {
                 oyunDurumu.setEkran(OyunDurumu.Ekran.AYARLAR);
             } else if (cikisAlan.contains(x, y)) {
                 System.exit(0);
             }
         } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.AYARLAR) {
-            if (y >= 305 && y <= 355 && x >= 580 && x <= 700) oyunDurumu.setMuzikAcik(true);
-            if (y >= 305 && y <= 355 && x >= 700 && x <= 820) oyunDurumu.setMuzikAcik(false);
-            if (y >= 385 && y <= 435 && x >= 580 && x <= 700) oyunDurumu.setWasdKontrol(true);
-            if (y >= 385 && y <= 435 && x >= 700 && x <= 820) oyunDurumu.setWasdKontrol(false);
+            if (baslaAlan.contains(x, y)) {
+                oyunaDevamEt();
+            } else if (ayarlarAlan.contains(x, y)) {
+                // Envanterdeki gibi ayni dugmeye yeniden tiklamak pencereyi kapatir.
+                oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU);
+            } else if (cikisAlan.contains(x, y)) {
+                System.exit(0);
+            } else if (muzikAcikAlan.contains(x, y)) {
+                oyunDurumu.setMuzikAcik(true);
+            } else if (muzikKapaliAlan.contains(x, y)) {
+                oyunDurumu.setMuzikAcik(false);
+            } else if (wasdAlan.contains(x, y)) {
+                oyunDurumu.setWasdKontrol(true);
+            } else if (oklarAlan.contains(x, y)) {
+                oyunDurumu.setWasdKontrol(false);
+            }
         } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.OYUN) {
-            if (sifreIncelemede) {
+            if (duraklatildi && menuDonAlan.contains(x, y)) {
+                anaMenuyeDon();
+            } else if (duraklatildi && devamAlan.contains(x, y)) {
+                duraklatildi = false;
+            } else if (kasaPanelAcik) {
+                kasaPanelTikla(x, y);
+            } else if (sifreIncelemede) {
                 sifreIncelemede = false;
+                incelenenEsya = null;
             } else if (panoAcik) {
                 panoEsyaTikla(x, y);
             } else if (envanterAcik) {
                 int slot = envanterSlotBul(x, y, 330, 245, 5, 3, 70, 75);
-                if (slot >= 0 && slot < envanterEsya.size()
-                        && ESYA_SIFRE.equals(envanterEsya.get(slot))) {
+                if (slot >= 0 && slot < envanterEsya.size()) {
+                    incelenenEsya = envanterEsya.get(slot);
                     sifreIncelemede = true;
                 }
                 if (cantaAlan.contains(x, y)) envanterAcik = false;
@@ -734,6 +1263,77 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
         requestFocusInWindow();
         repaint();
+    }
+
+    /** Kasa arayuzu: dokuz rakam dugmesi ve uc haneli kod denetimi. */
+    private void kasaPanelCiz(Graphics2D g) {
+        g.setColor(new Color(0, 0, 0, 190));
+        g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
+        pixelPanelCiz(g, 340, 125, 320, 500);
+        pixelYazi(g, "OFIS KASASI", 425, 170, 22);
+        pixelPanelCiz(g, 390, 190, 220, 48);
+        pixelYazi(g, kasaGirilenKod.length() == 0 ? "_ _ _" : kodGorunumu(), 465, 221, 22);
+        for (int rakam = 1; rakam <= 9; rakam++) {
+            int col = (rakam - 1) % 3;
+            int row = (rakam - 1) / 3;
+            int x = 395 + col * 70;
+            int y = 255 + row * 65;
+            pixelPanelCiz(g, x, y, 58, 52);
+            pixelYazi(g, Integer.toString(rakam), x + 23, y + 34, 20);
+        }
+        pixelPanelCiz(g, 390, 465, 105, 48);
+        pixelYazi(g, "TEMİZLE", 405, 495, 13);
+        pixelPanelCiz(g, 505, 465, 105, 48);
+        pixelYazi(g, "AÇMAYI DENE", 510, 495, 11);
+        if (!kasaMesaj.isEmpty()) pixelYazi(g, kasaMesaj, 370, 555, 13);
+        pixelYazi(g, "ESC: kapat", 435, 590, 12);
+    }
+
+    private String kodGorunumu() {
+        StringBuilder gorunum = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            if (i > 0) gorunum.append(' ');
+            gorunum.append(i < kasaGirilenKod.length() ? kasaGirilenKod.charAt(i) : '_');
+        }
+        return gorunum.toString();
+    }
+
+    private void kasaPanelTikla(int x, int y) {
+        for (int rakam = 1; rakam <= 9; rakam++) {
+            int col = (rakam - 1) % 3;
+            int row = (rakam - 1) / 3;
+            Rectangle tus = new Rectangle(395 + col * 70, 255 + row * 65, 58, 52);
+            if (tus.contains(x, y)) {
+                if (kasaGirilenKod.length() < 3) {
+                    kasaGirilenKod.append(rakam);
+                    kasaMesaj = "";
+                } else {
+                    kasaMesaj = "En fazla 3 rakam girebilirsin.";
+                }
+                return;
+            }
+        }
+        if (new Rectangle(390, 465, 105, 48).contains(x, y)) {
+            kasaGirilenKod.setLength(0);
+            kasaMesaj = "Kod temizlendi.";
+        } else if (new Rectangle(505, 465, 105, 48).contains(x, y)) {
+            if (kasaGirilenKod.length() != 3) {
+                kasaMesaj = "Lütfen 3 rakam gir.";
+            } else if ("435".contentEquals(kasaGirilenKod)) {
+                anahtarAlindi = true;
+                esyaEkle(ESYA_ANAHTAR);
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.KASA_SIFRE, HikayeAkisi.Asama.KASA_ANAHTAR);
+                hikayeAkisi.ilerle(HikayeAkisi.Asama.KASA_ANAHTAR, HikayeAkisi.Asama.DEPO);
+                kasaPanelAcik = false;
+                kasaGirilenKod.setLength(0);
+                kasaMesaj = "Kasa açıldı. Anahtar envantere eklendi.";
+                diyalogYonetici.baslat("anahtarAlindi",
+                        d("Kedi", "Aaha, şimdi depoya girebileceğim anahtarı aldım!"));
+            } else {
+                kasaGirilenKod.setLength(0);
+                kasaMesaj = "Şifre yanlış. Tekrar dene.";
+            }
+        }
     }
 
     private int envanterSlotBul(int x, int y, int basX, int basY,
@@ -774,9 +1374,12 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
     @Override
     public void mouseMoved(MouseEvent e) {
-        baslaUzerinde = oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU && baslaAlan.contains(e.getPoint());
-        ayarlarUzerinde = oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU && ayarlarAlan.contains(e.getPoint());
-        cikisUzerinde = oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU && cikisAlan.contains(e.getPoint());
+        boolean menuEkrani = oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU
+                || oyunDurumu.getEkran() == OyunDurumu.Ekran.AYARLAR;
+        boolean bitisEkrani = hikayeAkisi.tamamlandiMi();
+        baslaUzerinde = menuEkrani && !bitisEkrani && baslaAlan.contains(e.getPoint());
+        ayarlarUzerinde = menuEkrani && !bitisEkrani && ayarlarAlan.contains(e.getPoint());
+        cikisUzerinde = menuEkrani && cikisAlan.contains(e.getPoint());
         repaint();
     }
 
