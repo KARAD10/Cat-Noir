@@ -1327,8 +1327,6 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 kasaPanelAcik = false;
                 kasaGirilenKod.setLength(0);
                 kasaMesaj = "Kasa açıldı. Anahtar envantere eklendi.";
-                diyalogYonetici.baslat("anahtarAlindi",
-                        d("Kedi", "Aaha, şimdi depoya girebileceğim anahtarı aldım!"));
             } else {
                 kasaGirilenKod.setLength(0);
                 kasaMesaj = "Şifre yanlış. Tekrar dene.";
