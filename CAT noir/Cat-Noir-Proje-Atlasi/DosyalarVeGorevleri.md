@@ -102,19 +102,19 @@ Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını ön
 
 ## 6. Test kontrol listesi
 
-- [ ] Proje temiz derleniyor ve `GameFiles.Main` başlatılıyor.
-- [ ] Ana menü, ayarlar ve oyun ekranı açılıp kapanıyor.
-- [ ] WASD ve yön tuşu kontrolleri ayar tercihine göre çalışıyor.
-- [ ] Kasaba/kasaba dışı geçişi ve otobüs etkileşimi çalışıyor.
-- [ ] Bina girişleri doğru iç mekâna yönlendiriyor.
-- [ ] İç mekân çıkışları doğru dış haritaya dönüyor.
-- [ ] Oyuncu harita sınırlarından ve mobilya engellerinden geçemiyor.
-- [ ] Diyaloglar doğru sırada ilerliyor.
-- [ ] Hikâye aşamaları önceki görev tamamlanmadan atlanmıyor.
-- [ ] Envanter ve kanıt panosu eşya ekleme/çıkarma işlemlerini doğru yapıyor.
-- [ ] Vroom ofisi, kasa/şifre ve depo anahtarı akışı çalışıyor.
-- [ ] Depodaki çocukların kurtarılması ve bitiş akışı tamamlanıyor.
-- [ ] Müzik açık/kapalı tercihi ve `ffplay` bulunmaması durumları kontrol ediliyor!!!
+- Proje temiz derleniyor ve `GameFiles.Main` başlatılıyor.
+- Ana menü, ayarlar ve oyun ekranı açılıp kapanıyor.
+- WASD ve yön tuşu kontrolleri ayar tercihine göre çalışıyor.
+- Kasaba/kasaba dışı geçişi ve otobüs etkileşimi çalışıyor.
+- Bina girişleri doğru iç mekâna yönlendiriyor.
+- İç mekân çıkışları doğru dış haritaya dönüyor.
+- Oyuncu harita sınırlarından ve mobilya engellerinden geçemiyor.
+- Diyaloglar doğru sırada ilerliyor.
+- Hikâye aşamaları önceki görev tamamlanmadan atlanmıyor.
+- Envanter ve kanıt panosu eşya ekleme/çıkarma işlemlerini doğru yapıyor.
+- Vroom ofisi, kasa/şifre ve depo anahtarı akışı çalışıyor.
+- Depodaki çocukların kurtarılması ve bitiş akışı tamamlanıyor.
+- Müzik açık/kapalı tercihi ve `ffplay` bulunmaması durumları kontrol ediliyor!!!
 
 ## 7. Derleme ve çalıştırma
 
@@ -136,3 +136,5 @@ sudo pacman -S ffmpeg
 `ffplay` bulunamazsa müzik başlamaz; oyun bu nedenle kapanmamalıdır.
 
 Oracle'dan Java 27+ kurulmuş olması gerekir, aksi halde `javac` çalışmayacaktır.
+
+# Herkese kolaylıklar dilerim. <sub>Sude T.</sub>
