@@ -253,11 +253,11 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[5].engelEkle(new Rectangle(330, 505, 100, 65));
         icMekanlar[5].engelEkle(new Rectangle(455, 505, 100, 65));
         icMekanlar[5].engelEkle(new Rectangle(15, 370, 45, 65));
-        icMekanlar[5].engelEkle(new Rectangle(200, 200, 400, 215));
+         icMekanlar[5].engelEkle(new Rectangle(200, 200, 566, 100));  // Ust hucre parmakliklari
 
         // VROOM OFISI: kasa ve orta masa/sandalyeler daraltildi
         icMekanlar[4].dekorGizle("kasaBtn.png");
-        icMekanlar[4].dekorEkle("kurtBtn.png", 180, 120, 104, 186);
+        icMekanlar[4].dekorEkle("kurtBtn.png", 200, 120, 104, 186);
         icMekanlar[4].engelEkle(new Rectangle(10, 145, 75, 70));
         icMekanlar[4].engelEkle(new Rectangle(135, 195, 250, 105));
 
