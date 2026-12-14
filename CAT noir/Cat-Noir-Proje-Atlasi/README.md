@@ -1,82 +1,38 @@
-# Cat Noir
+# CAT NOIR — JAVA PROJE ATLASI
 
-Cat Noir, Java Swing ve AWT ile geliştirilen 2D piksel sanatlı bir dedektiflik oyunudur. Oyuncu, kaybolan çocukları araştıran dedektif kediyi yönetir; kasaba ve kasaba dışındaki alanları keşfeder, karakterlerle konuşur, ipuçları toplar ve hikâyenin görev sırasını takip eder.
+Bu atlas, `Cat-Noir-oyuncu-ismi(1).zip` arşivindeki `src/GameFiles/` klasöründe bulunan 11 Java dosyasını temel alır. Satır numaraları yüklenen arşivdeki kaynak dosyaların satır numaralarıdır. Kod değişirse satır numaraları da değişebilir.
 
-## Proje yapısı
+## Nasıl kullanılmalı?
 
-```text
-Cat-Noir-main/
-├── src/GameFiles/   # Java kaynak kodları
-├── png/             # Harita, bina, karakter ve arayüz görselleri
-├── muzik/           # MP3 arka plan müzikleri
-├── kayit/           # Kayıt sistemi için ayrılmış klasör
-├── .gitignore
-└── README.md
-```
+1. Önce bu sayfayı ve **01-Proje-Mimarisi.md** dosyasını oku.
+2. Ardından dosyaları aşağıdaki sırayla incele. Bu sıra, sınıfların birbirine bağımlılığını anlamayı kolaylaştırır.
+3. `GamePanel.java` en uzun dosyadır. Onu en son, bölüm bölüm incele.
+4. Her dosyanın kendi rehberinde satır aralıkları, metotların görevleri ve kullanılan kavramlar açıklanır.
 
-Derleme sırasında `out/` klasörü oluşturulur. Java sınıfları `src/GameFiles/` altında `GameFiles` paketindedir.
+## Dosyalar
 
-Ayrıntılı sınıf sorumlulukları, `GamePanel` metot haritası, satır bazlı kod gezinme rehberi, sık yapılan değişiklikler için başvuru yolları ve test kontrol listesi için `Cat-Noir-Proje-Atlasi/DosyalarVeGorevleri.md` belgesine bakın.
+| Sıra | Rehber | Kaynak dosya | Ana görevi |
+|---:|---|---|---|
+| 1 | [Main.java](Dosya-Rehberi/01-Main.md) | `Main.java` | Programı başlatır, pencereyi oluşturur. |
+| 2 | [GamePanel.java](Dosya-Rehberi/02-GamePanel.md) | `GamePanel.java` | Oyun ekranlarını, akışı, girişleri ve etkileşimleri yönetir. |
+| 3 | [OyunDurumu.java](Dosya-Rehberi/03-OyunDurumu.md) | `OyunDurumu.java` | Menü/oyun ekranı ve ayar tercihlerini tutar. |
+| 4 | [Oyuncu.java](Dosya-Rehberi/04-Oyuncu.md) | `Oyuncu.java` | Kedinin konumunu, hareketini, çarpışmasını ve çizimini yönetir. |
+| 5 | [Harita.java](Dosya-Rehberi/05-Harita.md) | `Harita.java` | Dış haritaları, binaları ve engelleri tutar. |
+| 6 | [Bina.java](Dosya-Rehberi/06-Bina.md) | `Bina.java` | Haritadaki bina/otobüs/gemi gibi nesneleri tanımlar. |
+| 7 | [IcMekan.java](Dosya-Rehberi/07-IcMekan.md) | `IcMekan.java` | Bina içi odaları, dekorları ve engelleri yönetir. |
+| 8 | [Gorseller.java](Dosya-Rehberi/08-Gorseller.md) | `Gorseller.java` | PNG dosyalarını yükler ve bellekte saklar. |
+| 9 | [DiyalogYonetici.java](Dosya-Rehberi/09-DiyalogYonetici.md) | `DiyalogYonetici.java` | Diyalog satırlarını sırayla yürütür. |
+| 10 | [HikayeAkisi.java](Dosya-Rehberi/10-HikayeAkisi.md) | `HikayeAkisi.java` | Ana hikâyenin hangi aşamada olduğunu tutar. |
+| 11 | [MuzikYonetici.java](Dosya-Rehberi/11-MuzikYonetici.md) | `MuzikYonetici.java` | Harici `ffplay` süreciyle müzik çalar/durdurur. |
 
-## Gereksinimler
+## Büyük resim
 
-- Java JDK 17 veya üzeri
-- CachyOS/Linux, Windows veya macOS
-- MP3 arka plan müziği için `ffplay` (FFmpeg paketi). `ffplay` bulunamazsa müzik çalmaz; oyun sessiz çalışabilir.
+`Main` pencereyi açar. Pencerenin içine `GamePanel` yerleştirilir. `GamePanel`, diğer sınıflardan nesneler kullanarak oyunu yönetir: `Oyuncu` karakteri, `Harita` dış alanları, `IcMekan` iç odaları, `Bina` girişleri, `Gorseller` resimleri, `DiyalogYonetici` konuşmaları, `HikayeAkisi` görev sırasını, `OyunDurumu` ise ekran ve ayar durumunu temsil eder. Müzik işlemleri `MuzikYonetici` üzerinden yürütülür.
 
-CachyOS üzerinde FFmpeg kurulumu:
+## Önemli kapsam notu
 
-```bash
-sudo pacman -S ffmpeg
-```
+Bu atlas kaynak kodu açıklar; kodun tasarım olarak en iyi yöntem olduğunu iddia etmez. Örneğin `GamePanel` çok sayıda sorumluluk taşıyor. Bu, mevcut projede işlerin tek merkezden yönetildiği anlamına gelir. İleride kodu sadeleştirmek istenirse bazı sorumluluklar ayrı sınıflara taşınabilir; ancak bu atlas mevcut yapıyı değiştirmeden açıklar.
 
-## Derleme ve çalıştırma
+## Fonksiyon ve etkileşim bulucu indeksi
 
-Komutları proje ana klasöründe çalıştırın:
-
-```bash
-mkdir -p out
-javac -encoding UTF-8 -d out src/GameFiles/*.java
-java -cp out:. GameFiles.Main
-```
-
-## Kontroller
-
-- **WASD veya yön tuşları:** Oyuncuyu hareket ettirir. Kullanılacak kontrol biçimi ayarlardan seçilebilir.
-- **G:** Yakındaki otobüs veya ilgili etkileşim nesnesiyle etkileşir. Bina girişleri ve iç mekân çıkışları kapı eşiğine yürüyerek yapılır.
-- **ENTER / SPACE:** Açık diyalogda sonraki satıra geçer.
-- **ESC:** Diyalog dışında duraklatma/ekran kapatma davranışını yürütür; ayarlar ekranında ana menüye dönüş için kullanılır. Açık envanter önizlemesi ve pano gibi ekranlarda ilgili kapatma davranışı uygulanır.
-- **Devam Et / Menü:** Duraklatma panelinden oyuna devam etmeyi veya ana menüye dönmeyi sağlar.
-
-## Oyun akışı
-
-- Oyun kasaba dışındaki iskelede başlar.
-- Kasaba ile kasaba dışı alanlar arasındaki ulaşım otobüs üzerinden yapılır.
-- Oyuncu komşular, kafe, market ve karakol çevresindeki karakterlerle etkileşerek ipuçları toplar.
-- Kanıtlar envanter ve polis merkezindeki pano akışında kullanılır.
-- Hikâye görevleri `HikayeAkisi` tarafından sıralı aşamalar olarak takip edilir; sonraki olaylar gerekli önceki koşullar tamamlanmadan açılmaz.
-- Vroom ofisi, kasa/şifre ve depo anahtarı görev akışının parçalarıdır.
-- Depoda bulunan dört çocuk kurtarıldığında son diyalog ve bitiş akışı çalışır.
-
-## Teknik yapı
-
-- `Main.java` uygulamayı başlatır.
-- `GamePanel.java` ana oyun panelini, oyun döngüsünü, çizimi, girdileri ve sistemlerin entegrasyonunu yönetir.
-- `Oyuncu`, `Harita`, `Bina` ve `IcMekan` oyun dünyası ve çarpışma davranışlarını temsil eder.
-- `OyunDurumu`, ekran ve kontrol/müzik tercihlerini tutar.
-- `DiyalogYonetici` diyalog satırlarını; `HikayeAkisi` görev aşamalarını yönetir.
-- `Gorseller` PNG yükleme/önbellekleme; `MuzikYonetici` harici `ffplay` süreciyle müzik yürütme işini üstlenir.
-
-Bina konumları ve dış harita engelleri `GamePanel.java` içindeki `haritalariHazirla()` metodunda; iç mekân dekorları, engelleri ve giriş/çıkış konumları `icMekanlariHazirla()` metodunda tanımlanır.
-
-## Geliştirme notları
-
-- Bir sınıfın sorumluluğuna giren davranışı başka sınıfa kopyalamayın; önce mevcut sınıf/metot akışını inceleyin.
-- Hikâye aşamalarının `enum` sırasını değiştirmek görev kontrolünü etkileyebilir.
-- Görsel ve müzik dosya adları kodda kullanılan adlarla birebir eşleşmelidir.
-- Her değişiklikten sonra derleyin ve ilgili sahnenin yanı sıra önceki/sonraki görev geçişlerini de test edin.
-- `kayit/` klasörünün bulunması tek başına kalıcı kayıt/yükleme sisteminin tamamlandığı anlamına gelmez.
-
-## Proje atlası
-
-`Cat-Noir-Proje-Atlasi/` klasörü sınıf bazlı teknik notları, iç mekân ve kapı geçişi notlarını ve geliştirme belgelerini içerir.
+`14-Fonksiyon-ve-Etkilesim-Indeksi.md`, “hangi özellik nerede, nasıl çalışıyor ve neye bağlı?” soruları için çapraz referans rehberidir. G etkileşimi, final, hikâye, diyalog, hareket, çarpışma, kapılar, envanter, pano, kasa, oyuncu adı, menü, müzik ve görsel yükleme başlıklarını içerir.
