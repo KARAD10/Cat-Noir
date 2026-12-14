@@ -19,7 +19,9 @@ import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-/** Ana menu, haritalar ve temel oyun dongusunu yonetir. */
+/**
+ * Ana menu, haritalar ve temel oyun dongusunu yonetir.
+ */
 public class GamePanel extends JPanel implements KeyListener, MouseListener, MouseMotionListener {
     private static final int EKRAN_GENISLIK = 1000;
     private static final int EKRAN_YUKSEKLIK = 750;
@@ -37,7 +39,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private IcMekan aktifIcMekan;
     private double disariDonusX;
     private double disariDonusY;
-
+    private boolean hitboxGoster = false;
     // Ana menudeki butonlar sagdaki parşomen paneline gore yeniden konumlandirildi.
     private final Rectangle baslaAlan = new Rectangle(620, 135, 300, 100);
     private final Rectangle ayarlarAlan = new Rectangle(620, 315, 300, 100);
@@ -109,8 +111,6 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         kasaba.binaEkle(new Bina("Market", "marketbinasiBtn.png", 1573, 205, 282, 351, "marketHarita.png"));
         kasaba.binaEkle(new Bina("Kafe", "kafebinasi.png", 1311, 844, 503, 358, "kafeHarita.png"));
 
-        // Kasaba haritasinin otobusu arka plan resminin icinde zaten var.
-        // Bu nedenle ikinci kez cizmeden, mevcut otobusun uzerinde etkilesim alani kullanilir.
         kasaba.binaEkle(new Bina("Otobus", null, 1260, 1690, 230, 170,
                 "Kasaba Disi", true, false));
 
@@ -119,87 +119,91 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         kasabaDisi.binaEkle(new Bina("Kacakcilik Deposu", "depobinasiBtn.png", 1275, 0, 675, 739, "depoHarita.png"));
         kasabaDisi.binaEkle(new Bina("Otobus", "otobusBtn.png", 1080, 850, 162, 122,
                 "Kasaba", true, true));
-        // Gemi gorunur, fakat final tamamlanana kadar etkilesime kapali kalir.
         kasabaDisi.binaEkle(new Bina("Gemi", "gemiBtn.png", 1260, 1430, 600, 500,
                 null, false, true));
 
-        // KASABA: Binalarin yalnizca fiziksel govdeleri engeldir.
-        // Kapi onleri bilerek acik birakildi.
-        // Ev1 ve Ev3: govde + on cephe tamponu.
-        // Oyuncunun gorunen sprite'i, fiziksel carpisma kutusundan yukarida
-        // basladigi icin yalnizca PNG sinirini engellemek karakterin ust
-        // kisminin duvarin icine girmesine izin veriyordu. On cepheye 58 px
-        // derinlik tamponu ekleyerek karakterin tamamini evin disinda tutuyoruz.
-        kasaba.engelEkle(new Rectangle(205, 23, 361, 464));
-        kasaba.engelEkle(new Rectangle(205, 487, 361, 58));
-        kasaba.engelEkle(new Rectangle(410, 602, 328, 421));
-        kasaba.engelEkle(new Rectangle(410, 1023, 328, 58));
-        kasaba.engelEkle(new Rectangle(410, 952, 105, 71));
-        kasaba.engelEkle(new Rectangle(632, 952, 106, 71));
-        kasaba.engelEkle(new Rectangle(160, 900, 318, 335));
-        kasaba.engelEkle(new Rectangle(125, 1414, 675, 395));
-        kasaba.engelEkle(new Rectangle(125, 1809, 245, 84));
-        kasaba.engelEkle(new Rectangle(550, 1809, 250, 84));
-        kasaba.engelEkle(new Rectangle(1573, 205, 282, 285));
-        kasaba.engelEkle(new Rectangle(1311, 844, 503, 285));
-        // Kafe ve evlerin alt cephelerinde kapinin iki yanindaki duvarlar.
-        kasaba.engelEkle(new Rectangle(1311, 1129, 205, 73));
-        kasaba.engelEkle(new Rectangle(1690, 1129, 124, 73));
-        kasaba.engelEkle(new Rectangle(160, 1235, 92, 75));
-        kasaba.engelEkle(new Rectangle(385, 1235, 93, 75));
-        // Kasaba haritasinin icindeki otobus ve durak.
-        kasaba.engelEkle(new Rectangle(1360, 1765, 175, 88));
-        kasaba.engelEkle(new Rectangle(1390, 1515, 125, 95));
+        // Ev 3 (Mavi ev) ve Ev 1 (Mor ev)
+        kasaba.engelEkle(new Rectangle(215, 40, 340, 405));
+        kasaba.engelEkle(new Rectangle(420, 620, 308, 380));
 
-        // Kasaba agaclari: engeller agac tacina degil, govdeye yerlestirildi.
-        kasaba.engelEkle(new Rectangle(730, 310, 42, 78));
-        kasaba.engelEkle(new Rectangle(990, 330, 42, 78));
-        kasaba.engelEkle(new Rectangle(1110, 535, 42, 80));
-        kasaba.engelEkle(new Rectangle(95, 690, 42, 80));
-        kasaba.engelEkle(new Rectangle(1870, 1190, 45, 85));
-        kasaba.engelEkle(new Rectangle(130, 1320, 42, 80));
-        kasaba.engelEkle(new Rectangle(690, 1370, 42, 80));
-        kasaba.engelEkle(new Rectangle(1370, 1400, 42, 80));
-        kasaba.engelEkle(new Rectangle(1880, 1470, 42, 80));
-        kasaba.engelEkle(new Rectangle(1830, 70, 42, 75));
+        // Kayip cocugun evi
+        kasaba.engelEkle(new Rectangle(168, 915, 302, 320));
+        kasaba.engelEkle(new Rectangle(168, 1235, 84, 65));
+        kasaba.engelEkle(new Rectangle(385, 1235, 85, 65));
 
-        // KASABA DISI: Ofis, depo ve otobus fiziksel olarak gecilemez.
-        kasabaDisi.engelEkle(new Rectangle(178, 114, 418, 575));
-        kasabaDisi.engelEkle(new Rectangle(178, 689, 112, 82));
-        kasabaDisi.engelEkle(new Rectangle(500, 689, 96, 82));
-        kasabaDisi.engelEkle(new Rectangle(1275, 0, 675, 660));
-        kasabaDisi.engelEkle(new Rectangle(1275, 660, 250, 79));
-        kasabaDisi.engelEkle(new Rectangle(1780, 660, 170, 79));
-        kasabaDisi.engelEkle(new Rectangle(1080, 850, 162, 105));
-        // Kasaba disindaki durak, harita zeminine gomulu degil; yeri arka planla eslesir.
-        kasabaDisi.engelEkle(new Rectangle(820, 690, 145, 100));
-        // Iskeledeki tahta yurumeye acik. Su siniri iskele kenarlarina dogru daraltildi.
+        // Karakol (Polis Merkezi - seffaf bosluklar kirpildi)
+        kasaba.engelEkle(new Rectangle(305, 1445, 315, 355));
+        kasaba.engelEkle(new Rectangle(175, 1525, 130, 275));
+        kasaba.engelEkle(new Rectangle(620, 1525, 130, 275));
+        kasaba.engelEkle(new Rectangle(355, 1800, 45, 35));
+        kasaba.engelEkle(new Rectangle(525, 1800, 45, 35));
+
+        // Market
+        kasaba.engelEkle(new Rectangle(1580, 215, 268, 275));
+
+        // Kafe (ustteki ve yanlardaki seffaf bosluklar kirpildi)
+        kasaba.engelEkle(new Rectangle(1322, 875, 480, 255));
+        kasaba.engelEkle(new Rectangle(1322, 1130, 195, 62));
+        kasaba.engelEkle(new Rectangle(1685, 1130, 117, 62));
+
+        // Kasaba otobus ve durak (tam gorsellerin uzerinde)
+        kasaba.engelEkle(new Rectangle(1320, 1775, 135, 80));
+        kasaba.engelEkle(new Rectangle(1445, 1535, 115, 85));
+
+        // Kasaba agaclari (yapraklara degil tam kahverengi govde tabanina hizalandi)
+        kasaba.engelEkle(new Rectangle(732, 345, 36, 48));
+        kasaba.engelEkle(new Rectangle(992, 365, 36, 48));
+        kasaba.engelEkle(new Rectangle(1112, 570, 36, 48));
+        kasaba.engelEkle(new Rectangle(97, 725, 36, 48));
+        kasaba.engelEkle(new Rectangle(1872, 1225, 38, 52));
+        kasaba.engelEkle(new Rectangle(132, 1355, 36, 48));
+        kasaba.engelEkle(new Rectangle(692, 1405, 36, 48));
+        kasaba.engelEkle(new Rectangle(1372, 1435, 36, 48));
+        kasaba.engelEkle(new Rectangle(1882, 1505, 36, 48));
+        kasaba.engelEkle(new Rectangle(1832, 105, 36, 45));
+
+        // KASABA DISI: Vroom Ofisi
+        kasabaDisi.engelEkle(new Rectangle(190, 130, 395, 560));
+        kasabaDisi.engelEkle(new Rectangle(190, 690, 105, 70));
+        kasabaDisi.engelEkle(new Rectangle(495, 690, 90, 70));
+
+        // Kacakcilik Deposu (sagdaki kapi onune gore hizalandi)
+        kasabaDisi.engelEkle(new Rectangle(1285, 15, 650, 645));
+        kasabaDisi.engelEkle(new Rectangle(1285, 660, 495, 70));
+        kasabaDisi.engelEkle(new Rectangle(1885, 660, 50, 70));
+
+        // Kasaba disi otobus ve durak
+        kasabaDisi.engelEkle(new Rectangle(1082, 855, 158, 98));
+        kasabaDisi.engelEkle(new Rectangle(825, 700, 135, 85));
+
+        // Iskele ve su sinirlari
         kasabaDisi.engelEkle(new Rectangle(0, 1350, 735, 650));
         kasabaDisi.engelEkle(new Rectangle(1120, 1350, 880, 650));
         kasabaDisi.engelEkle(new Rectangle(735, 1770, 385, 230));
 
-        // Kasaba disindaki agac govdeleri; koordinatlar 2000x2000 haritaya gore.
-        kasabaDisi.engelEkle(new Rectangle(90, 95, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(500, 95, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(735, 210, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(1015, 80, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(1360, 180, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(1920, 90, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(90, 480, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(845, 390, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(1390, 1170, 42, 82));
-        kasabaDisi.engelEkle(new Rectangle(1880, 1190, 42, 82));
-
+        // Kasaba disi agaclari (govde tabanina hizalandi)
+        kasabaDisi.engelEkle(new Rectangle(92, 130, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(502, 130, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(737, 245, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(1017, 115, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(1362, 215, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(1922, 125, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(92, 515, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(847, 425, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(1392, 1205, 36, 48));
+        kasabaDisi.engelEkle(new Rectangle(1882, 1225, 36, 48));
     }
 
-    /** PNG arsivinde hazir bulunan alti ic mekani oyuna baglar. */
+    /**
+     * PNG arsivinde hazir bulunan alti ic mekani oyuna baglar.
+     */
     private void icMekanlariHazirla() {
         icMekanlar[0] = new IcMekan("Kafe", "kafeHarita.png", 912, 785,
-                415, 600, new Rectangle(380, 735, 155, 50));
+                325, 585, new Rectangle(265, 740, 130, 45));
         icMekanlar[1] = new IcMekan("Kayip Cocugun Evi", "cocugunevHarita.png", 1040, 789,
-                470, 600, new Rectangle(430, 735, 180, 50));
+                285, 590, new Rectangle(245, 740, 125, 49));
         icMekanlar[2] = new IcMekan("Polis Merkezi", "polisHarita.png", 500, 500,
-                210, 300, new Rectangle(195, 430, 115, 65));
+                160, 305, new Rectangle(135, 455, 65, 45));
         icMekanlar[3] = new IcMekan("Supermarket", "marketHarita.png", 765, 766,
                 340, 580, new Rectangle(320, 710, 130, 55));
         icMekanlar[4] = new IcMekan("Vroom Ofisi", "ofisHarita.png", 450, 500,
@@ -207,61 +211,70 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[5] = new IcMekan("DEPO", "depoHarita.png", 590, 586,
                 255, 400, new Rectangle(0, 520, 92, 66));
 
-        // POLIS MERKEZI: pano ve iki gorevli, kullanicinin isaretledigi yerlere yerlestirildi.
+        // POLIS MERKEZI
+        // POLIS MERKEZI: orta bolme duvari ve alt mobilyalar eklendi
         icMekanlar[2].dekorEkle("polis2Btn.png", 285, 115, 90, 167);
         icMekanlar[2].dekorEkle("polis1Btn.png", 390, 105, 97, 156);
-        icMekanlar[2].engelEkle(new Rectangle(35, 160, 45, 95));
-        icMekanlar[2].engelEkle(new Rectangle(275, 105, 125, 95));
-        icMekanlar[2].engelEkle(new Rectangle(245, 205, 190, 65));
+        icMekanlar[2].engelEkle(new Rectangle(242, 20, 22, 320));       // Orta dikey bolme duvari
+        icMekanlar[2].engelEkle(new Rectangle(25, 165, 55, 85));        // Sol ust masa
+        icMekanlar[2].engelEkle(new Rectangle(275, 115, 115, 80));      // Sag ust kitaplik
+        icMekanlar[2].engelEkle(new Rectangle(260, 210, 175, 50));      // Polislerin onundeki sehpa
+        icMekanlar[2].engelEkle(new Rectangle(35, 365, 68, 88));        // Sol alt mavi koltuk ve minik masa
+        icMekanlar[2].engelEkle(new Rectangle(215, 425, 215, 45));      // Alt orta saksi ve kanepe
 
-        // KAFE: temizlik gorevlisi sol tarafta, tavsan sag servis tezgahinda.
+        // KAFE: masalar tam gorsellerin uzerine oturtuldu, beyaz karolu koridor acildi
         icMekanlar[0].dekorEkle("temizlikciBtn.png", 55, 405, 68, 146);
         icMekanlar[0].dekorEkle("tavsanBtn.png", 545, 390, 77, 143);
-        icMekanlar[0].engelEkle(new Rectangle(95, 145, 125, 100));
-        icMekanlar[0].engelEkle(new Rectangle(280, 115, 115, 95));
-        icMekanlar[0].engelEkle(new Rectangle(425, 225, 120, 100));
-        icMekanlar[0].engelEkle(new Rectangle(95, 330, 125, 100));
-        icMekanlar[0].engelEkle(new Rectangle(285, 450, 125, 95));
-        // Sag servis reyonu engel; tezgahin onundeki dar koridor acik kalir.
-        // Tavsan bu koridora tasindigi icin oyuncu artik yanina ulasabilir.
-        icMekanlar[0].engelEkle(new Rectangle(635, 145, 205, 610));
-        icMekanlar[0].engelEkle(new Rectangle(840, 145, 70, 610));
+        icMekanlar[0].engelEkle(new Rectangle(45, 225, 125, 85));
+        icMekanlar[0].engelEkle(new Rectangle(235, 165, 125, 85));
+        icMekanlar[0].engelEkle(new Rectangle(395, 250, 125, 85));
+        icMekanlar[0].engelEkle(new Rectangle(235, 385, 125, 85));
+        icMekanlar[0].engelEkle(new Rectangle(75, 575, 125, 85));
+        icMekanlar[0].engelEkle(new Rectangle(575, 145, 48, 610));
+        icMekanlar[0].engelEkle(new Rectangle(855, 145, 55, 610));
 
-        // MARKET: kasiyer sag alt kasa bolgesinde durur; raflar gecis koridorlarini kapatmaz.
+        // MARKET: ust tezgah ve orta reyonlar gorsellere tam hizalandi
         icMekanlar[3].dekorEkle("kasiyerBtn.png", 675, 560, 66, 143);
-        icMekanlar[3].engelEkle(new Rectangle(165, 365, 165, 92));
-        icMekanlar[3].engelEkle(new Rectangle(455, 365, 175, 92));
-        icMekanlar[3].engelEkle(new Rectangle(165, 565, 165, 92));
-        icMekanlar[3].engelEkle(new Rectangle(455, 565, 175, 92));
-        icMekanlar[3].engelEkle(new Rectangle(120, 150, 470, 100));
+        icMekanlar[3].engelEkle(new Rectangle(65, 155, 95, 90));
+        icMekanlar[3].engelEkle(new Rectangle(220, 170, 240, 105));
+        icMekanlar[3].engelEkle(new Rectangle(575, 130, 130, 80));
+        icMekanlar[3].engelEkle(new Rectangle(145, 365, 160, 70));
+        icMekanlar[3].engelEkle(new Rectangle(460, 365, 165, 70));
+        icMekanlar[3].engelEkle(new Rectangle(145, 555, 160, 65));
+        icMekanlar[3].engelEkle(new Rectangle(460, 555, 165, 65));
 
-        // DEPO: dort cocuk, ustteki uc hucreye dagitildi; orta hucrede iki cocuk var.
+        // DEPO: ust hucre parmakliklari ve alt sandiklar tam hizalandi
         icMekanlar[5].dekorEkle("cocuk1.png", 45, 125, 48, 80);
         icMekanlar[5].dekorEkle("cocuk2.png", 225, 125, 49, 75);
         icMekanlar[5].dekorEkle("cocuk3.png", 290, 125, 43, 77);
         icMekanlar[5].dekorEkle("cocuk4.png", 455, 125, 44, 78);
-        icMekanlar[5].engelEkle(new Rectangle(12, 20, 566, 255));
-        // Alt siradaki uc sandik engel; sol alt cikis kapisi acik kalir.
-        icMekanlar[5].engelEkle(new Rectangle(205, 515, 100, 71));
-        icMekanlar[5].engelEkle(new Rectangle(330, 515, 100, 71));
-        icMekanlar[5].engelEkle(new Rectangle(455, 515, 100, 71));
-        icMekanlar[5].engelEkle(new Rectangle(15, 390, 50, 80));
+        icMekanlar[5].engelEkle(new Rectangle(12, 20, 566, 215));
+        icMekanlar[5].engelEkle(new Rectangle(205, 505, 100, 65));
+        icMekanlar[5].engelEkle(new Rectangle(330, 505, 100, 65));
+        icMekanlar[5].engelEkle(new Rectangle(455, 505, 100, 65));
+        icMekanlar[5].engelEkle(new Rectangle(15, 370, 45, 65));
 
-        // VROOM OFISI: kurt karakteri kasa tarafinda, sifre notu duvar panosunda.
+        // VROOM OFISI: kasa ve orta masa/sandalyeler daraltildi
         icMekanlar[4].dekorGizle("kasaBtn.png");
         icMekanlar[4].dekorEkle("kurtBtn.png", 18, 150, 104, 186);
-        icMekanlar[4].engelEkle(new Rectangle(5, 150, 95, 85));
-        // Masanin ust duvari kisaltildi; kasa ve sifre notuna yanlardan ulasilabilir.
-        icMekanlar[4].engelEkle(new Rectangle(120, 205, 275, 125));
+        icMekanlar[4].engelEkle(new Rectangle(10, 145, 75, 70));
+        icMekanlar[4].engelEkle(new Rectangle(135, 195, 250, 105));
 
-        // Kayip cocugun evi: duvar ve buyuk mobilyalar icin temel gecis engelleri.
-        icMekanlar[1].engelEkle(new Rectangle(15, 95, 130, 110));
-        icMekanlar[1].engelEkle(new Rectangle(250, 90, 165, 115));
-        icMekanlar[1].engelEkle(new Rectangle(540, 90, 180, 115));
-        icMekanlar[1].engelEkle(new Rectangle(760, 95, 250, 115));
-        icMekanlar[1].engelEkle(new Rectangle(180, 300, 220, 90));
-        icMekanlar[1].engelEkle(new Rectangle(550, 330, 250, 100));
-        icMekanlar[1].engelEkle(new Rectangle(15, 610, 200, 120));
+        // KAYIP COCUGUN EVI: tum mobilyalar gorsellere tam hizalandi, koridorlar acik
+        icMekanlar[1].engelEkle(new Rectangle(15, 95, 125, 110));      // Sol ust mor yatak
+        icMekanlar[1].engelEkle(new Rectangle(155, 125, 165, 85));     // Yatak yani calisma masasi
+        icMekanlar[1].engelEkle(new Rectangle(455, 95, 110, 110));     // Mutfak sol erzak dolabi
+        icMekanlar[1].engelEkle(new Rectangle(565, 115, 175, 90));     // Kavanozlu mutfak tezgahi
+        icMekanlar[1].engelEkle(new Rectangle(795, 95, 190, 110));     // Sag ust lavabolu tezgah
+        icMekanlar[1].engelEkle(new Rectangle(790, 230, 170, 58));     // Yemek masasi
+        icMekanlar[1].engelEkle(new Rectangle(410, 330, 240, 75));     // Orta ikili kitaplik
+        icMekanlar[1].engelEkle(new Rectangle(665, 325, 155, 70));     // Meyve sepetli tezgah
+        icMekanlar[1].engelEkle(new Rectangle(15, 585, 240, 65));      // Sol alt ahsap dolap
+        icMekanlar[1].engelEkle(new Rectangle(815, 495, 200, 85));     // Sag alt mavi koltuk
+        icMekanlar[1].engelEkle(new Rectangle(330, 90, 50, 235));      // Yatak odasi - mutfak ara duvari (alt gecis acildi)
+        icMekanlar[1].engelEkle(new Rectangle(0, 315, 195, 95));       // Sol orta somine ve raf
+        icMekanlar[1].engelEkle(new Rectangle(195, 295, 65, 70));      // Vitrin dolap (gecis koridoru acildi)
+        icMekanlar[1].engelEkle(new Rectangle(485, 685, 145, 85));     // Alt orta pastali masa
     }
 
     private final IcMekan[] icMekanlar = new IcMekan[6];
@@ -315,7 +328,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
     private void oyunDongusu() {
-        if (hedefBildirimSure > 0) { hedefBildirimSure--; }
+        if (hedefBildirimSure > 0) {
+            hedefBildirimSure--;
+        }
         muzikGuncelle();
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.OYUN
                 && !duraklatildi && !envanterAcik && !panoAcik
@@ -420,7 +435,10 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private void isimGirisiCiz(Graphics2D g) {
         Image arkaPlan = gorseller.yukle("girissayfabg.png");
         if (arkaPlan != null) g.drawImage(arkaPlan, 0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, null);
-        else { g.setColor(new Color(35, 55, 42)); g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK); }
+        else {
+            g.setColor(new Color(35, 55, 42));
+            g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
+        }
         pixelPanelCiz(g, 245, 205, 510, 300);
         pixelYazi(g, "DEDEKTIFIN ADI", 365, 270, 25);
         pixelPanelCiz(g, 330, 315, 340, 75);
@@ -515,6 +533,12 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
             aktifHarita.binalariCiz(dunya, gorseller, false);
             oyuncu.ciz(dunya, gorseller);
             aktifHarita.binalariCiz(dunya, gorseller, true);
+            if (hitboxGoster) {
+                aktifHarita.engelleriCiz(dunya);
+                Rectangle k = oyuncu.sinirKutusu();
+                dunya.setColor(Color.CYAN);
+                dunya.drawRect(k.x, k.y, k.width, k.height);
+            }
             bolum = aktifHarita == kasabaDisi ? "KASABA DISI" : "KASABA";
         } else {
             int ofsetX = aktifIcMekan.getOfsetX(EKRAN_GENISLIK);
@@ -522,6 +546,12 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
             dunya.translate(ofsetX, ofsetY);
             aktifIcMekan.ciz(dunya, gorseller);
             oyuncu.ciz(dunya, gorseller);
+            if (hitboxGoster) {
+                aktifIcMekan.engelleriCiz(dunya);
+                Rectangle k = oyuncu.sinirKutusu();
+                dunya.setColor(Color.CYAN);
+                dunya.drawRect(k.x, k.y, k.width, k.height);
+            }
             bolum = aktifIcMekan.getAd().toUpperCase();
         }
         dunya.dispose();
@@ -572,13 +602,18 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
     }
 
-    /** Keskin koseli, piksel oyun arayuzune uygun bej panel. */
+    /**
+     * Keskin koseli, piksel oyun arayuzune uygun bej panel.
+     */
     private void pixelPanelCiz(Graphics2D g, int x, int y, int w, int h) {
         int[] xs = {x + 5, x + w - 5, x + w, x + w, x + w - 5, x + 5, x, x};
         int[] ys = {y, y, y + 5, y + h - 5, y + h, y + h, y + h - 5, y + 5};
         g.setColor(new Color(49, 34, 27));
         g.fillPolygon(xs, ys, 8);
-        for (int i = 0; i < 8; i++) { xs[i] -= 3; ys[i] -= 3; }
+        for (int i = 0; i < 8; i++) {
+            xs[i] -= 3;
+            ys[i] -= 3;
+        }
         g.setColor(new Color(225, 196, 145));
         g.fillPolygon(xs, ys, 8);
         g.setColor(new Color(112, 75, 48));
@@ -604,9 +639,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
     private void envanterYuvalariCiz(Graphics2D g, int basX, int basY,
-                                      int sutunSayisi, int satirSayisi,
-                                      int aralikX, int aralikY,
-                                      List<String> esyalar, boolean panoModu) {
+                                     int sutunSayisi, int satirSayisi,
+                                     int aralikX, int aralikY,
+                                     List<String> esyalar, boolean panoModu) {
         int yuva = 0;
         for (int satir = 0; satir < satirSayisi; satir++) {
             for (int sutun = 0; sutun < sutunSayisi; sutun++) {
@@ -631,7 +666,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
     }
 
-    /** Pano ve envanter ayni pencerede; esyalar iki taraf arasinda tasinabilir. */
+    /**
+     * Pano ve envanter ayni pencerede; esyalar iki taraf arasinda tasinabilir.
+     */
     private void panoVeEnvanterCiz(Graphics2D g) {
         pixelPanelCiz(g, 35, 105, 930, 545);
         pixelYazi(g, "DELIL PANOSU", 175, 150, 22);
@@ -679,11 +716,11 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         return hikayeEtkilesimiMumkunMu() || (aktifIcMekan == null
                 ? yakinBina != null
                 : ("Polis Merkezi".equals(aktifIcMekan.getAd())
-                    && new Rectangle(95, 65, 115, 100).intersects(oyuncu.sinirKutusu()))
-                  || ("Vroom Ofisi".equals(aktifIcMekan.getAd())
-                    && hikayeAkisi.getAsama() == HikayeAkisi.Asama.KASA_SIFRE
-                    && !anahtarAlindi
-                    && new Rectangle(5, 118, 165, 120).intersects(oyuncu.sinirKutusu())));
+                && new Rectangle(95, 65, 115, 100).intersects(oyuncu.sinirKutusu()))
+                || ("Vroom Ofisi".equals(aktifIcMekan.getAd())
+                && hikayeAkisi.getAsama() == HikayeAkisi.Asama.KASA_SIFRE
+                && !anahtarAlindi
+                && new Rectangle(5, 118, 165, 120).intersects(oyuncu.sinirKutusu())));
     }
 
     private boolean binaGirisIzinli(Bina bina) {
@@ -763,7 +800,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
     private void metniSatirlaraBol(Graphics2D g, String metin, int x, int y,
-                                    int fontBoyutu, int maxGenislik) {
+                                   int fontBoyutu, int maxGenislik) {
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, fontBoyutu));
         StringBuilder satir = new StringBuilder();
         int satirY = y;
@@ -932,7 +969,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                     d("Kedi", "Ama kasa şifre istiyor... İşe bak. Ne olabilir ki?"));
             case COCUKLARI_KURTAR -> diyalogYonetici.baslat("cocuklariKurtar",
                     d("Kedi", "Hadi çocuklar, buradan kaçıyoruz!"));
-            default -> { }
+            default -> {
+            }
         }
     }
 
@@ -960,7 +998,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 hikayeAkisi.ilerle(HikayeAkisi.Asama.KOMSU_2, HikayeAkisi.Asama.TAVSAN_SIPARIS);
             }
             case "tavsanSiparis" ->
-                hikayeAkisi.ilerle(HikayeAkisi.Asama.TAVSAN_SIPARIS, HikayeAkisi.Asama.TEMIZLIKCI_ILK);
+                    hikayeAkisi.ilerle(HikayeAkisi.Asama.TAVSAN_SIPARIS, HikayeAkisi.Asama.TEMIZLIKCI_ILK);
             case "temizlikciIlk" -> {
                 esyaEkle("babaninNotu1.png");
                 hikayeAkisi.ilerle(HikayeAkisi.Asama.TEMIZLIKCI_ILK, HikayeAkisi.Asama.TAVSAN_SORGU);
@@ -1012,7 +1050,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 kasabaDisi.binaAktifYap("Gemi", true);
                 anaMenuyeDon();
             }
-            default -> { }
+            default -> {
+            }
         }
         repaint();
     }
@@ -1121,7 +1160,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         requestFocusInWindow();
     }
 
-    /** G tusu yalnizca otobus gibi harita nesneleri icin kullanilir. */
+    /**
+     * G tusu yalnizca otobus gibi harita nesneleri icin kullanilir.
+     */
     private void binaEtkilesimi() {
         if (hikayeEtkilesimiBaslat()) return;
         if (aktifIcMekan != null) {
@@ -1133,10 +1174,10 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         if ("Otobus".equals(yakinBina.getAd())) {
             if (aktifHarita == kasabaDisi) {
                 aktifHarita = kasaba;
-                oyuncu.setKonum(1300, 1690);
+                oyuncu.setKonum(1350, 1785);
             } else {
                 aktifHarita = kasabaDisi;
-                oyuncu.setKonum(1130, 1000);
+                oyuncu.setKonum(1130, 900);
             }
             yakinBina = null;
             yakinGiris = null;
@@ -1146,7 +1187,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     }
 
 
-    /** Ic mekanlarda G tusuyla kullanilabilen pano ve mevcut kasa etkilesimi. */
+    /**
+     * Ic mekanlarda G tusuyla kullanilabilen pano ve mevcut kasa etkilesimi.
+     */
     private void icMekanEtkilesimi() {
         Rectangle oyuncuAlani = oyuncu.sinirKutusu();
         if ("Polis Merkezi".equals(aktifIcMekan.getAd())
@@ -1163,7 +1206,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
     }
 
-    /** Hikaye akisi kurdu tutukladiginda bu metot cagrilir; kurt dekoru kaldirilir. */
+    /**
+     * Hikaye akisi kurdu tutukladiginda bu metot cagrilir; kurt dekoru kaldirilir.
+     */
     private void kurtuOfistenKaldir() {
         icMekanlar[4].dekorGizle("kurtBtn.png");
         icMekanlar[4].engelKaldir(new Rectangle(5, 150, 95, 85));
@@ -1180,9 +1225,19 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     @Override
     public void keyPressed(KeyEvent e) {
         int tus = e.getKeyCode();
+        if (tus == KeyEvent.VK_F1) {
+            hitboxGoster = !hitboxGoster;
+            repaint();
+            return;
+        }
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ISIM_GIRISI) {
-            if (tus == KeyEvent.VK_ESCAPE) { oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU); repaint(); return; }
-            if (tus == KeyEvent.VK_BACK_SPACE && isimGirisi.length() > 0) isimGirisi.deleteCharAt(isimGirisi.length() - 1);
+            if (tus == KeyEvent.VK_ESCAPE) {
+                oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU);
+                repaint();
+                return;
+            }
+            if (tus == KeyEvent.VK_BACK_SPACE && isimGirisi.length() > 0)
+                isimGirisi.deleteCharAt(isimGirisi.length() - 1);
             if (tus == KeyEvent.VK_ENTER && isimGirisi.length() > 0) {
                 oyuncuAdi = isimGirisi.toString();
                 yeniOyunBaslat();
@@ -1242,7 +1297,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         if (tus == KeyEvent.VK_S || tus == KeyEvent.VK_DOWN) asagi = false;
     }
 
-    @Override public void keyTyped(KeyEvent e) {
+    @Override
+    public void keyTyped(KeyEvent e) {
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ISIM_GIRISI) {
             char c = e.getKeyChar();
             if (Character.isLetterOrDigit(c) && isimGirisi.length() < 5) isimGirisi.append(c);
@@ -1259,7 +1315,10 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
                 if (cikisAlan.contains(x, y)) System.exit(0);
             } else if (baslaAlan.contains(x, y)) {
                 if (oyunKaydiVar) oyunaDevamEt();
-                else { isimGirisi.setLength(0); oyunDurumu.setEkran(OyunDurumu.Ekran.ISIM_GIRISI); }
+                else {
+                    isimGirisi.setLength(0);
+                    oyunDurumu.setEkran(OyunDurumu.Ekran.ISIM_GIRISI);
+                }
             } else if (ayarlarAlan.contains(x, y)) {
                 oyunDurumu.setEkran(OyunDurumu.Ekran.AYARLAR);
             } else if (cikisAlan.contains(x, y)) {
@@ -1315,7 +1374,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         repaint();
     }
 
-    /** Kasa arayuzu: dokuz rakam dugmesi ve uc haneli kod denetimi. */
+    /**
+     * Kasa arayuzu: dokuz rakam dugmesi ve uc haneli kod denetimi.
+     */
     private void kasaPanelCiz(Graphics2D g) {
         g.setColor(new Color(0, 0, 0, 190));
         g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK);
@@ -1402,7 +1463,10 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         if (slot >= 0 && slot < envanterEsya.size()) {
             int bosYuva = -1;
             for (int i = 0; i < panoEsya.length; i++) {
-                if (panoEsya[i] == null) { bosYuva = i; break; }
+                if (panoEsya[i] == null) {
+                    bosYuva = i;
+                    break;
+                }
             }
             if (bosYuva >= 0) panoEsya[bosYuva] = envanterEsya.remove(slot);
             return;
@@ -1431,10 +1495,21 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         repaint();
     }
 
-    @Override public void mouseDragged(MouseEvent e) { }
-    @Override public void mousePressed(MouseEvent e) { }
-    @Override public void mouseReleased(MouseEvent e) { }
-    @Override public void mouseEntered(MouseEvent e) { }
+    @Override
+    public void mouseDragged(MouseEvent e) {
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+    }
 
     @Override
     public void mouseExited(MouseEvent e) {
@@ -1444,6 +1519,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         repaint();
 
     }
+
     private void hedefBildirimiTetikle() {
         hedefBildirimMetni = siradakiHedefMetni();
         hedefBildirimSure = 300;

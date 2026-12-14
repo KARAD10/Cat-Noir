@@ -96,6 +96,19 @@ public class Harita {
             if (bina.getAd().equals(ad)) bina.setAktif(aktif);
         }
     }
+    public void engelleriCiz(Graphics2D g) {
+        g.setColor(new java.awt.Color(255, 0, 0, 140));
+        for (Rectangle engel : engeller) {
+            g.drawRect(engel.x, engel.y, engel.width, engel.height);
+        }
+        g.setColor(new java.awt.Color(0, 255, 0, 160));
+        for (Bina bina : binalar) {
+            if (bina.isAktif()) {
+                Rectangle giris = bina.getGirisAlani();
+                g.drawRect(giris.x, giris.y, giris.width, giris.height);
+            }
+        }
+    }
 
     public String getAd() { return ad; }
 }

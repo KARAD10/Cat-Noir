@@ -31,7 +31,9 @@ public class Bina {
 
         // Giris alani binanin alt cephesindeki kapi bosluguna yerlestirilir.
         int girisGenislik = Math.min(110, Math.max(70, genislik / 3));
-        int girisX = x + (genislik - girisGenislik) / 2;
+        int girisX = "Kacakcilik Deposu".equals(ad)
+                ? x + 505
+                : x + (genislik - girisGenislik) / 2;
         int girisY = y + yukseklik - 52;
         this.girisAlani = new Rectangle(girisX, girisY, girisGenislik, 65);
     }

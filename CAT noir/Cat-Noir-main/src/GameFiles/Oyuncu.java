@@ -85,7 +85,7 @@ public class Oyuncu {
     }
 
     private Rectangle sinirKutusu(double konumX, double konumY) {
-        return new Rectangle((int) konumX + 18, (int) konumY + 58, 46, 42);
+        return new Rectangle((int) konumX + 22, (int) konumY + 74, 37, 26);
     }
 
     public void dur() {

@@ -84,7 +84,14 @@ public class IcMekan {
     public boolean cikisaYakinMi(Rectangle oyuncuAlani) {
         return cikisAlani.intersects(oyuncuAlani);
     }
-
+    public void engelleriCiz(Graphics2D g) {
+        g.setColor(new java.awt.Color(255, 0, 0, 140));
+        for (Rectangle engel : engeller) {
+            g.drawRect(engel.x, engel.y, engel.width, engel.height);
+        }
+        g.setColor(new java.awt.Color(0, 255, 0, 160));
+        g.drawRect(cikisAlani.x, cikisAlani.y, cikisAlani.width, cikisAlani.height);
+    }
     public String getAd() { return ad; }
     public int getGenislik() { return genislik; }
     public int getYukseklik() { return yukseklik; }
