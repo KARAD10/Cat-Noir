@@ -222,7 +222,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[2].engelEkle(new Rectangle(35, 365, 68, 88));        // Sol alt mavi koltuk ve minik masa
         icMekanlar[2].engelEkle(new Rectangle(215, 425, 175, 15));      // Alt orta saksi ve kanepe
         icMekanlar[2].engelEkle(new Rectangle(370, 50, 50, 400));        // Sag dikey bolme duvari
-        icMekanlar[2].engelEkle(new Rectangle(1, 1, 450, 150));  //üst yatay duvar
+        icMekanlar[2].engelEkle(new Rectangle(1, 1, 450, 120));  //üst yatay duvar
 
         // KAFE: masalar tam gorsellerin uzerine oturtuldu, beyaz karolu koridor acildi
         icMekanlar[0].dekorEkle("temizlikciBtn.png", 55, 405, 68, 146);
@@ -255,7 +255,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[5].engelEkle(new Rectangle(330, 505, 100, 65));
         icMekanlar[5].engelEkle(new Rectangle(455, 505, 100, 65));
         icMekanlar[5].engelEkle(new Rectangle(15, 370, 45, 65));
-         icMekanlar[5].engelEkle(new Rectangle(200, 200, 566, 100));  // Ust hucre parmakliklari
+         icMekanlar[5].engelEkle(new Rectangle(200, 150, 600, 180));  // Ust hucre parmakliklari
 
         // VROOM OFISI: kasa ve orta masa/sandalyeler daraltildi
         icMekanlar[4].dekorGizle("kasaBtn.png");
@@ -777,7 +777,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         if ("Vroom Ofisi".equals(mekan) && a == HikayeAkisi.Asama.DESTEK)
             return alanOyuncuyaYakin(new Rectangle(5, 118, 165, 120));
         if ("DEPO".equals(mekan) && a == HikayeAkisi.Asama.COCUKLARI_KURTAR)
-            return alanOyuncuyaYakin(new Rectangle(10, 80, 560, 210));
+            return alanOyuncuyaYakin(new Rectangle(100, 150, 560, 210));
         return false;
     }
 
