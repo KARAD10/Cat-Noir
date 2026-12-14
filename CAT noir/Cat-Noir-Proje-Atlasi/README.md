@@ -1,16 +1,38 @@
 # Cat Noir
 
-Cat Noir, Java Swing ve AWT ile gelistirilen 2D piksel sanatli dedektiflik oyunudur.
+Cat Noir, Java Swing ve AWT ile geliştirilen 2D piksel sanatlı bir dedektiflik oyunudur. Oyuncu, kaybolan çocukları araştıran dedektif kediyi yönetir; kasaba ve kasaba dışındaki alanları keşfeder, karakterlerle konuşur, ipuçları toplar ve hikâyenin görev sırasını takip eder.
+
+## Proje yapısı
+
+```text
+Cat-Noir-main/
+├── src/GameFiles/   # Java kaynak kodları
+├── png/             # Harita, bina, karakter ve arayüz görselleri
+├── muzik/           # MP3 arka plan müzikleri
+├── kayit/           # Kayıt sistemi için ayrılmış klasör
+├── .gitignore
+└── README.md
+```
+
+Derleme sırasında `out/` klasörü oluşturulur. Java sınıfları `src/GameFiles/` altında `GameFiles` paketindedir.
+
+Ayrıntılı sınıf sorumlulukları, klasör açıklamaları ve test kontrol listesi için `Cat-Noir-Proje-Atlasi/DosyalarVeGorevleri.md` belgesine bakın.
 
 ## Gereksinimler
 
-- Java JDK 17 veya uzeri
+- Java JDK 17 veya üzeri
 - CachyOS/Linux, Windows veya macOS
-- Arka plan MP3 muzikleri icin `ffplay` (FFmpeg paketi). `ffplay` bulunamazsa oyun sessiz calisir.
+- MP3 arka plan müziği için `ffplay` (FFmpeg paketi). `ffplay` bulunamazsa müzik çalmaz; oyun sessiz çalışabilir.
 
-## Derleme ve calistirma
+CachyOS üzerinde FFmpeg kurulumu:
 
-Proje ana klasorunde terminal acin:
+```bash
+sudo pacman -S ffmpeg
+```
+
+## Derleme ve çalıştırma
+
+Komutları proje ana klasöründe çalıştırın:
 
 ```bash
 mkdir -p out
@@ -18,43 +40,43 @@ javac -encoding UTF-8 -d out src/GameFiles/*.java
 java -cp out:. GameFiles.Main
 ```
 
-CachyOS uzerinde `ffplay` kurulu degilse muzik destegi icin:
+## Kontroller
 
-```bash
-sudo pacman -S ffmpeg
-```
+- **WASD veya yön tuşları:** Oyuncuyu hareket ettirir. Kullanılacak kontrol biçimi ayarlardan seçilebilir.
+- **G:** Yakındaki otobüs veya ilgili etkileşim nesnesiyle etkileşir. Bina girişleri ve iç mekân çıkışları kapı eşiğine yürüyerek yapılır.
+- **ENTER / SPACE:** Açık diyalogda sonraki satıra geçer.
+- **ESC:** Diyalog dışında duraklatma/ekran kapatma davranışını yürütür; ayarlar ekranında ana menüye dönüş için kullanılır. Açık envanter önizlemesi ve pano gibi ekranlarda ilgili kapatma davranışı uygulanır.
+- **Devam Et / Menü:** Duraklatma panelinden oyuna devam etmeyi veya ana menüye dönmeyi sağlar.
 
-## Ana menu ve ayarlar
+## Oyun akışı
 
-- `oynaBtn.png`: yeni oyunu baslatir.
-- `ayarlarBtn.png`: ses/muzik ve hareket kontrolu ayarlarini acar. Ayarlar acikken giris ekranindaki kedi maskotu gizlenir.
-- `cikisBtn.png`: oyunu kapatir.
-- Ses/muzik ayari arka plan muziklerini acip kapatir.
-- Kontroller bolumunden WASD veya yon tuslari secilebilir.
+- Oyun kasaba dışındaki iskelede başlar.
+- Kasaba ile kasaba dışı alanlar arasındaki ulaşım otobüs üzerinden yapılır.
+- Oyuncu komşular, kafe, market ve karakol çevresindeki karakterlerle etkileşerek ipuçları toplar.
+- Kanıtlar envanter ve polis merkezindeki pano akışında kullanılır.
+- Hikâye görevleri `HikayeAkisi` tarafından sıralı aşamalar olarak takip edilir; sonraki olaylar gerekli önceki koşullar tamamlanmadan açılmaz.
+- Vroom ofisi, kasa/şifre ve depo anahtarı görev akışının parçalarıdır.
+- Depoda bulunan dört çocuk kurtarıldığında son diyalog ve bitiş akışı çalışır.
 
-## Oyun ici kontroller
+## Teknik yapı
 
-- WASD veya yon tuslari: hareket (Ayarlar menusunden secilebilir).
-- G: yakinindaki otobus, karakter veya nesneyle etkilesim.
-- ENTER / SPACE: acik diyalogda sonraki satira gec.
-- ESC: diyalog disinda oyunu duraklatir; ayarlar ekranindan ana menuye doner.
-- `devamBtn.png`: duraklatma panelini kapatir ve oyuna devam eder.
-- `menuBtn.png`: ana menuye doner.
+- `Main.java` uygulamayı başlatır.
+- `GamePanel.java` ana oyun panelini, oyun döngüsünü, çizimi, girdileri ve sistemlerin entegrasyonunu yönetir.
+- `Oyuncu`, `Harita`, `Bina` ve `IcMekan` oyun dünyası ve çarpışma davranışlarını temsil eder.
+- `OyunDurumu`, ekran ve kontrol/müzik tercihlerini tutar.
+- `DiyalogYonetici` diyalog satırlarını; `HikayeAkisi` görev aşamalarını yönetir.
+- `Gorseller` PNG yükleme/önbellekleme; `MuzikYonetici` harici `ffplay` süreciyle müzik yürütme işini üstlenir.
 
-## Oyun akisi
+Bina konumları ve dış harita engelleri `GamePanel.java` içindeki `haritalariHazirla()` metodunda; iç mekân dekorları, engelleri ve giriş/çıkış konumları `icMekanlariHazirla()` metodunda tanımlanır.
 
-- Oyun kasaba disindaki iskelede baslar.
-- Kasaba ve kasaba disi arasinda otobusle gecis yapilir.
-- Hikaye olaylari belirlenen sirayla ilerler; onceki olay tamamlanmadan sonraki olay acilmaz.
-- Vroom ofisindeki kasa icin sifre 435'tir. Anahtar alindiktan sonra depo acilir.
-- Depodaki dort cocuk kurtarildiginda oyun tamamlanir ve ana menuye donulur.
-- Gun ve saat sayaci bulunmaz.
+## Geliştirme notları
 
-## Kaynaklar
+- Bir sınıfın sorumluluğuna giren davranışı başka sınıfa kopyalamayın; önce mevcut sınıf/metot akışını inceleyin.
+- Hikâye aşamalarının `enum` sırasını değiştirmek görev kontrolünü etkileyebilir.
+- Görsel ve müzik dosya adları kodda kullanılan adlarla birebir eşleşmelidir.
+- Her değişiklikten sonra derleyin ve ilgili sahnenin yanı sıra önceki/sonraki görev geçişlerini de test edin.
+- `kayit/` klasörünün bulunması tek başına kalıcı kayıt/yükleme sisteminin tamamlandığı anlamına gelmez.
 
-- `src/GameFiles/`: Java kaynak kodlari.
-- `png/`: harita, karakter, bina ve arayuz gorselleri.
-- `muzik/`: arka plan muzikleri.
-- `kayit/`: ileride kullanilabilecek kayit klasoru.
+## Proje atlası
 
-Bina konumlari ve carpisma alanlari `GamePanel.java` icindeki `haritalariHazirla()` metodunda tanimlidir.
+`Cat-Noir-Proje-Atlasi/` klasörü sınıf bazlı teknik notları, iç mekân ve kapı geçişi notlarını ve geliştirme belgelerini içerir.
