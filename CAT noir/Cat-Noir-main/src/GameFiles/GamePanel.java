@@ -67,6 +67,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private boolean sifreIncelemede;
     private String incelenenEsya;
     private boolean kurtTutuklandi;
+    private String hedefBildirimMetni = "";
+    private int hedefBildirimSure = 0;
     private boolean cocukEviGirisSozlendi;
     private boolean polisHatirlatmaYapildi;
     private boolean kasaPanelAcik;
@@ -309,9 +311,11 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         yakinGiris = null;
         kapiGecisKilitli = true;
         kamerayiGuncelle();
+        hedefBildirimiTetikle();
     }
 
     private void oyunDongusu() {
+        if (hedefBildirimSure > 0) { hedefBildirimSure--; }
         muzikGuncelle();
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.OYUN
                 && !duraklatildi && !envanterAcik && !panoAcik
@@ -525,7 +529,16 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         pixelPanelCiz(g, 14, 14, 500, 48);
         String baslik = oyuncuAdi.isEmpty() ? bolum : bolum + "  |  " + oyuncuAdi;
         pixelYazi(g, baslik, 27, 44, 17);
+        if (aktifIcMekan == null && !hikayeAkisi.tamamlandiMi()) {
+            pixelPanelCiz(g, 14, 68, 500, 34);
+            pixelYazi(g, "HEDEF: " + siradakiHedefMetni(), 27, 90, 13);
+        }
 
+        if (aktifIcMekan == null && hedefBildirimSure > 0 && !hedefBildirimMetni.isEmpty()) {
+            pixelPanelCiz(g, 190, 112, 620, 56);
+            pixelYazi(g, "SIRADAKI HEDEF", 425, 134, 14);
+            ortaliMetinCiz(g, hedefBildirimMetni, 500, 156);
+        }
         // Sag ustte sabit envanter ve ayarlar simgeleri.
         Image canta = gorseller.yukle("cantaBtn.png");
         if (canta != null) g.drawImage(canta, cantaAlan.x, cantaAlan.y, cantaAlan.width, cantaAlan.height, null);
@@ -1429,5 +1442,42 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         ayarlarUzerinde = false;
         cikisUzerinde = false;
         repaint();
+
+    }
+    private void hedefBildirimiTetikle() {
+        hedefBildirimMetni = siradakiHedefMetni();
+        hedefBildirimSure = 300;
+    }
+
+    private String siradakiHedefMetni() {
+        boolean kasabada = (aktifHarita == kasaba);
+        return switch (hikayeAkisi.getAsama()) {
+            case KOMSU_1 -> kasabada
+                    ? "Mor Ev'e (Ev 1) git ve Komsu 1 ile konus"
+                    : "Otobusle Kasaba'ya don -> Mor Ev (Ev 1)";
+            case KOMSU_2 -> kasabada
+                    ? "Mavi Ev'e (Ev 3) git ve Komsu 2 ile konus"
+                    : "Otobusle Kasaba'ya don -> Mavi Ev (Ev 3)";
+            case TAVSAN_SIPARIS, TEMIZLIKCI_ILK, TAVSAN_SORGU, TEMIZLIKCI_SON -> kasabada
+                    ? "Kafe'ye git ve iceridekilerle konus"
+                    : "Otobusle Kasaba'ya don -> Kafe";
+            case KASIYER -> kasabada
+                    ? "Market'e git ve Kasiyer ile konus"
+                    : "Otobusle Kasaba'ya don -> Market";
+            case POLIS -> kasabada
+                    ? "Karakol'a git, delilleri panoya diz"
+                    : "Otobusle Kasaba'ya don -> Karakol";
+            case VROOM -> !kasabada
+                    ? "Vroom Ofisi'ne git ve Kurt ile yuzles"
+                    : "Otobusle Kasaba Disi'na git -> Vroom Ofisi";
+            case TELSIZ -> "Telsizden polis destegi cagir";
+            case DESTEK, KASA_SIFRE -> !kasabada
+                    ? "Vroom Ofisi'ne don ve kasayi ac"
+                    : "Otobusle Kasaba Disi'na git -> Vroom Ofisi";
+            case KASA_ANAHTAR, DEPO, COCUKLARI_KURTAR -> !kasabada
+                    ? "Kacakcilik Deposu'na gir ve cocuklari kurtar"
+                    : "Otobusle Kasaba Disi'na git -> Depo";
+            case TAMAMLANDI -> "Gorev tamamlandi! Iskeledeki gemiye git";
+        };
     }
 }
