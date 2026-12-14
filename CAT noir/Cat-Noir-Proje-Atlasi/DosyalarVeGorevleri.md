@@ -114,22 +114,25 @@ Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını ön
 - [ ] Envanter ve kanıt panosu eşya ekleme/çıkarma işlemlerini doğru yapıyor.
 - [ ] Vroom ofisi, kasa/şifre ve depo anahtarı akışı çalışıyor.
 - [ ] Depodaki çocukların kurtarılması ve bitiş akışı tamamlanıyor.
-- [ ] Müzik açık/kapalı tercihi ve `ffplay` bulunmaması durumları kontrol ediliyor.
+- [ ] Müzik açık/kapalı tercihi ve `ffplay` bulunmaması durumları kontrol ediliyor!!!
 
 ## 7. Derleme ve çalıştırma
 
 Proje ana klasöründe:
 
 ```bash
+rm -rf out (eğer değişiklik yapıldıysa ve yeniden derlenmesi gerekiyorsa. yine ALinux için çalışıyor fakat Windows için bu satır çalışır mı bilmiyorum)
 mkdir -p out
 javac -encoding UTF-8 -d out src/GameFiles/*.java
 java -cp out:. GameFiles.Main
 ```
 
-CachyOS üzerinde MP3 desteği için FFmpeg kurulabilir:
+ALinux üzerinde MP3 desteği için FFmpeg kurulabilir (Windows için: https://www.wikihow.com/Install-FFmpeg-on-Windows):
 
 ```bash
 sudo pacman -S ffmpeg
 ```
 
 `ffplay` bulunamazsa müzik başlamaz; oyun bu nedenle kapanmamalıdır.
+
+Oracle'dan Java 27+ kurulmuş olması gerekir, aksi halde `javac` çalışmayacaktır.
