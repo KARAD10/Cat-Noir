@@ -90,7 +90,7 @@ Arşivde kayıt klasörü yer alır. Mevcut sürümde kalıcı kayıt/yükleme d
 
 ## 5. Geliştirme görevleri ve çalışma sırası
 
-Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını önlemek için kullanılır.
+⋆★⋆★⋆★⋆ ...Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını önlemek için kullanılır... ⋆★⋆★⋆★⋆
 
 1. **Önce mevcut yapıyı doğrula.** Değişiklikten önce ilgili sınıfı ve onu çağıran `GamePanel` akışını incele.
 2. **Veri/sistem sorumluluğunu doğru sınıfa koy.** Oyuncu hareketi `Oyuncu`, genel harita davranışı `Harita`, bina verisi `Bina`, oda dekoru/engeli `IcMekan`, diyalog satırları `DiyalogYonetici`, aşama sırası `HikayeAkisi` içinde kalmalıdır.
@@ -124,6 +124,7 @@ Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını ön
 Proje ana klasöründe:
 
 ```bash
+rm -rf out #tabi eğer bir güncelleme yapılmışsa burası uygulanır.
 mkdir -p out
 javac -encoding UTF-8 -d out src/GameFiles/*.java
 java -cp out:. GameFiles.Main
@@ -322,9 +323,11 @@ Aşağıdaki satırlar aynı `Cat-Noir-main` kaynak sürümüne aittir. Bir sın
 
 ## 8.6. Belgeyi güncel tutma kuralı
 
-- Yeni Java sınıfı eklendiğinde 2. bölümdeki sınıf tablosuna ve 8.3 bölümüne ekleyin.
-- Yeni `GamePanel` metodu eklendiğinde 8.2 tablosuna ve ilgili değişiklik yoluna ekleyin.
+- Yeni Java sınıfı eklendiğinde 2. bölümdeki sınıf tablosuna ve 8.3 bölümüne eklemelisiniz.
+- Yeni `GamePanel` metodu eklendiğinde 8.2 tablosuna ve ilgili değişiklik yoluna ekleyin!!!
 - Metot adı değiştiğinde bu belgede aratıp tüm eski adları güncelleyin.
 - Satır numaraları değiştiğinde güncelleyin; fakat açıklamaları metot isimlerine göre tutun.
-- Yeni harita, iç mekân, etkileşim veya görev eklendiğinde hem kurulum noktasını hem de test kontrol listesini güncelleyin.
+- Yeni harita, iç mekân, etkileşim veya görev eklendiğinde hem kurulum noktası hem de test kontrol listesi güncellenmeli.
 - Bir özellik tamamlanmadıysa tamamlanmış gibi yazmayın; “planlandı”, “kısmen mevcut” veya “uygulandı” durumunu açıkça belirtin.
+
+<sub>Herkese kolay gelsin. -ST</sub>
