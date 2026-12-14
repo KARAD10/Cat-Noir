@@ -224,7 +224,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         // KAFE: masalar tam gorsellerin uzerine oturtuldu, beyaz karolu koridor acildi
         icMekanlar[0].dekorEkle("temizlikciBtn.png", 55, 405, 68, 146);
-        icMekanlar[0].dekorEkle("tavsanBtn.png", 545, 390, 77, 143);
+        icMekanlar[0].dekorEkle("tavsanBtn.png", 700, 390, 77, 143);
         icMekanlar[0].engelEkle(new Rectangle(45, 225, 125, 85));
         icMekanlar[0].engelEkle(new Rectangle(235, 165, 125, 85));
         icMekanlar[0].engelEkle(new Rectangle(395, 250, 125, 85));
@@ -256,7 +256,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         // VROOM OFISI: kasa ve orta masa/sandalyeler daraltildi
         icMekanlar[4].dekorGizle("kasaBtn.png");
-        icMekanlar[4].dekorEkle("kurtBtn.png", 18, 150, 104, 186);
+        icMekanlar[4].dekorEkle("kurtBtn.png", 180, 120, 104, 186);
         icMekanlar[4].engelEkle(new Rectangle(10, 145, 75, 70));
         icMekanlar[4].engelEkle(new Rectangle(135, 195, 250, 105));
 
