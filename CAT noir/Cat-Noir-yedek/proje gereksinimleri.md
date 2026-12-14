@@ -1,0 +1,1 @@
+her faaliyeti sağlayan java yazılımları, yaptıkları işe göre bölünerek tek tek ayrı dosyalarda yazılacak.

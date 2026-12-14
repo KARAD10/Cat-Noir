@@ -1,0 +1,33 @@
+CAT NOIR - SON MENU VE OYUN AKISI DUZENLEMESI
+
+- Gun ve saat sayaci OyunDurumu sinifindan ve oyun arayuzunden kaldirildi.
+- Ana menu oynaBtn, ayarlarBtn ve cikisBtn gorsellerini kullanir.
+- Ayarlar ekraninda arka plan muzigi acilip kapatilabilir; WASD veya yon tuslari secilebilir.
+- Oyun ici duraklatma panelinde menuBtn ana menuye, devamBtn oyuna geri doner.
+- Dört cocuk depodan kurtarildiktan sonra son diyalog tamamlanir ve ana menu acilir.
+- Arşive yanlislikla eklenmis ikinci Cat-Noir-main proje klasoru kaldirildi.
+- Eski derleme ciktilari temizlendi; tek Java kaynak agaci src/GameFiles altindadir.
+
+Derleme ve calistirma:
+mkdir -p out
+javac -encoding UTF-8 -d out src/GameFiles/*.java
+java -cp out:. GameFiles.Main
+
+MP3 arka plan muzigi icin ffplay gerekir. CachyOS: sudo pacman -S ffmpeg
+ffplay bulunamazsa oyun sessiz calisir.
+
+- Ana menuye donus artik mevcut oturumu sifirlamaz: aktif harita/oda, oyuncu konumu,
+  hikaye asamasi, envanter ve delil panosu bellekte korunur.
+- Kayitli bir oturum varken ana menude oynaBtn yerine devamBtn gosterilir.
+  Devam Et secenegi ayni GamePanel nesneleri uzerinden oyunu kaldigi yerden acar.
+- Ayarlar ekraninda ayarlarBtn dugmesine tekrar tiklamak pencereyi kapatir;
+  ESC de ana menuye doner. Bu, envanter penceresinin ac/kapat davranisiyla aynidir.
+- Bu surumde kayit yalnizca uygulama acik kaldigi surece bellekte tutulur.
+  Uygulama tamamen kapatilirsa ilerleme korunmaz; bunun icin sonraki adimda
+  basit bir metin dosyasina kaydetme/yukleme sistemi eklenebilir.
+
+13.12.2026 - Envanter ve hikaye akis duzeltmeleri
+- Envanterdeki tum PNG esyalarina tiklandiginda buyuk onizleme acilir; ESC veya tiklama ile kapanir.
+- Kayip cocugun evine ilk giriste kedi tek seferlik daginik ev diyalogunu soyler.
+- Polis merkezinde once delilleri panoya yerlestirme hatirlatmasi yapilir. Envanter tamamen bosalmadan ana polis diyalogu baslamaz.
+- Oyuncu DESTEK asamasinda Vroom ofisine ikinci kez girdiginde kurt dekoru ve carpismasi giris aninda kaldirilir.

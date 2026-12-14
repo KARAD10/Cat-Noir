@@ -2,7 +2,7 @@ package GameFiles;
 
 /** Ana menu, ayarlar ve oyun durumunu tutar. */
 public class OyunDurumu {
-    public enum Ekran { ANA_MENU, AYARLAR, OYUN }
+    public enum Ekran { ANA_MENU, AYARLAR, ISIM_GIRISI, OYUN }
 
     private Ekran ekran = Ekran.ANA_MENU;
     private boolean muzikAcik = true;

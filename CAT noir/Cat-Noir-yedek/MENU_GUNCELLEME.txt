@@ -1,0 +1,20 @@
+CAT NOIR - MENU DUZENLEMESI
+
+Ana menu:
+- girissayfabg.png arka plani korunur.
+- girissayfasikedimaskot.png sol tarafa buyutulerek yerlestirilir.
+- CAT NOIR basligi maskotun altinda beyaz, monospaced/piksel gorunumlu yazi olarak cizilir.
+- Oyna, Ayarlar ve Cikis butonlari sagdaki parşomen panelinde buyutulup yeniden konumlandirilir.
+
+Ayarlar:
+- Siyah ayarlar penceresi kaldirilmistir.
+- Maskot ve CAT NOIR basligi gizlenir.
+- menu.png sol tarafta ayarlar paneli olarak gosterilir.
+- Muzik ve WASD/ok tusu secenekleri menu.png panelinin icinde yer alir.
+- Ana menu butonlari sagdaki parşomen panelinde kalir.
+- ESC ile ana menuye donulur.
+
+Derleme:
+mkdir -p out
+javac -encoding UTF-8 -d out src/GameFiles/*.java
+java -cp out:. GameFiles.Main

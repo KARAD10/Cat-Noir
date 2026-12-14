@@ -56,6 +56,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     private boolean duraklatildi;
     // Oyun ayni uygulama oturumu icinde ana menuye donulunce bellekte korunur.
     private boolean oyunKaydiVar;
+    private String oyuncuAdi = "";
+    private final StringBuilder isimGirisi = new StringBuilder(5);
     private boolean envanterAcik;
     private final Rectangle cantaAlan = new Rectangle(900, 14, 42, 42);
     private final Rectangle oyunAyarAlan = new Rectangle(950, 14, 42, 42);
@@ -370,6 +372,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ANA_MENU) {
             anaMenuCiz(g);
+        } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ISIM_GIRISI) {
+            isimGirisiCiz(g);
         } else if (oyunDurumu.getEkran() == OyunDurumu.Ekran.AYARLAR) {
             ayarlarCiz(g);
         } else {
@@ -407,6 +411,21 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         butonCiz(g, baslaButonu, baslaAlan, baslaUzerinde);
         butonCiz(g, "ayarlarBtn.png", ayarlarAlan, ayarlarUzerinde);
         butonCiz(g, "cikisBtn.png", cikisAlan, cikisUzerinde);
+    }
+
+    private void isimGirisiCiz(Graphics2D g) {
+        Image arkaPlan = gorseller.yukle("girissayfabg.png");
+        if (arkaPlan != null) g.drawImage(arkaPlan, 0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK, null);
+        else { g.setColor(new Color(35, 55, 42)); g.fillRect(0, 0, EKRAN_GENISLIK, EKRAN_YUKSEKLIK); }
+        pixelPanelCiz(g, 245, 205, 510, 300);
+        pixelYazi(g, "DEDEKTIFIN ADI", 365, 270, 25);
+        pixelPanelCiz(g, 330, 315, 340, 75);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 34));
+        g.setColor(new Color(72, 48, 32));
+        String ad = isimGirisi.length() == 0 ? "_ _ _ _ _" : isimGirisi.toString();
+        ortaliMetinCiz(g, ad, 500, 362);
+        pixelYazi(g, "EN FAZLA 5 KARAKTER", 380, 425, 15);
+        pixelYazi(g, "ENTER: BASLA   ESC: GERI", 340, 465, 15);
     }
 
     private void bitisMenusuCiz(Graphics2D g) {
@@ -503,8 +522,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         }
         dunya.dispose();
 
-        pixelPanelCiz(g, 14, 14, 360, 48);
-        pixelYazi(g, bolum, 27, 44, 17);
+        pixelPanelCiz(g, 14, 14, 500, 48);
+        String baslik = oyuncuAdi.isEmpty() ? bolum : bolum + "  |  " + oyuncuAdi;
+        pixelYazi(g, baslik, 27, 44, 17);
 
         // Sag ustte sabit envanter ve ayarlar simgeleri.
         Image canta = gorseller.yukle("cantaBtn.png");
@@ -1147,6 +1167,16 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
     @Override
     public void keyPressed(KeyEvent e) {
         int tus = e.getKeyCode();
+        if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ISIM_GIRISI) {
+            if (tus == KeyEvent.VK_ESCAPE) { oyunDurumu.setEkran(OyunDurumu.Ekran.ANA_MENU); repaint(); return; }
+            if (tus == KeyEvent.VK_BACK_SPACE && isimGirisi.length() > 0) isimGirisi.deleteCharAt(isimGirisi.length() - 1);
+            if (tus == KeyEvent.VK_ENTER && isimGirisi.length() > 0) {
+                oyuncuAdi = isimGirisi.toString();
+                yeniOyunBaslat();
+            }
+            repaint();
+            return;
+        }
         if (tus == KeyEvent.VK_ESCAPE) {
             if (diyalogYonetici.aktifMi()) return;
             if (kasaPanelAcik) {
@@ -1199,7 +1229,13 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         if (tus == KeyEvent.VK_S || tus == KeyEvent.VK_DOWN) asagi = false;
     }
 
-    @Override public void keyTyped(KeyEvent e) { }
+    @Override public void keyTyped(KeyEvent e) {
+        if (oyunDurumu.getEkran() == OyunDurumu.Ekran.ISIM_GIRISI) {
+            char c = e.getKeyChar();
+            if (Character.isLetterOrDigit(c) && isimGirisi.length() < 5) isimGirisi.append(c);
+            repaint();
+        }
+    }
 
     @Override
     public void mouseClicked(MouseEvent e) {
@@ -1209,7 +1245,8 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
             if (hikayeAkisi.tamamlandiMi()) {
                 if (cikisAlan.contains(x, y)) System.exit(0);
             } else if (baslaAlan.contains(x, y)) {
-                oyunaDevamEt();
+                if (oyunKaydiVar) oyunaDevamEt();
+                else { isimGirisi.setLength(0); oyunDurumu.setEkran(OyunDurumu.Ekran.ISIM_GIRISI); }
             } else if (ayarlarAlan.contains(x, y)) {
                 oyunDurumu.setEkran(OyunDurumu.Ekran.AYARLAR);
             } else if (cikisAlan.contains(x, y)) {
