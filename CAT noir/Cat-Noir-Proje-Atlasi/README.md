@@ -16,7 +16,7 @@ Cat-Noir-main/
 
 Derleme sırasında `out/` klasörü oluşturulur. Java sınıfları `src/GameFiles/` altında `GameFiles` paketindedir.
 
-Ayrıntılı sınıf sorumlulukları, klasör açıklamaları ve test kontrol listesi için `Cat-Noir-Proje-Atlasi/DosyalarVeGorevleri.md` belgesine bakın.
+Ayrıntılı sınıf sorumlulukları, `GamePanel` metot haritası, satır bazlı kod gezinme rehberi, sık yapılan değişiklikler için başvuru yolları ve test kontrol listesi için `Cat-Noir-Proje-Atlasi/DosyalarVeGorevleri.md` belgesine bakın.
 
 ## Gereksinimler
 
