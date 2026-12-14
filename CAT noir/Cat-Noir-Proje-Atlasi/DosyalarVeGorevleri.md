@@ -121,9 +121,9 @@ Bu bölüm, yeni özellik eklerken dosya sorumluluklarının karışmasını ön
 Proje ana klasöründe:
 
 ```bash
-rm -rf out (eğer değişiklik yapıldıysa ve yeniden derlenmesi gerekiyorsa. yine ALinux için çalışıyor fakat Windows için bu satır çalışır mı bilmiyorum)
+rm -rf out #(eğer değişiklik yapıldıysa ve yeniden derlenmesi gerekiyorsa. yine ALinux için çalışıyor fakat Windows için bu satır çalışır mı bilmiyorum)
 mkdir -p out
-javac -encoding UTF-8 -d out src/GameFiles/*.java (LÜTFEN Cat-Noir-main içinde olduğunuza emin olun!!!!!!)
+javac -encoding UTF-8 -d out src/GameFiles/*.java #(LÜTFEN Cat-Noir-main içinde olduğunuza emin olun!!!!!!)
 java -cp out:. GameFiles.Main
 ```
 
