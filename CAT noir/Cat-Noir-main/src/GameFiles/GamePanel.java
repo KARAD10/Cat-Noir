@@ -220,7 +220,9 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         icMekanlar[2].engelEkle(new Rectangle(275, 115, 115, 80));      // Sag ust kitaplik
         icMekanlar[2].engelEkle(new Rectangle(260, 210, 175, 50));      // Polislerin onundeki sehpa
         icMekanlar[2].engelEkle(new Rectangle(35, 365, 68, 88));        // Sol alt mavi koltuk ve minik masa
-        icMekanlar[2].engelEkle(new Rectangle(215, 425, 215, 45));      // Alt orta saksi ve kanepe
+        icMekanlar[2].engelEkle(new Rectangle(215, 425, 175, 15));      // Alt orta saksi ve kanepe
+        icMekanlar[2].engelEkle(new Rectangle(370, 50, 50, 400));        // Sag dikey bolme duvari
+        icMekanlar[2].engelEkle(new Rectangle(1, 1, 450, 150));  //üst yatay duvar
 
         // KAFE: masalar tam gorsellerin uzerine oturtuldu, beyaz karolu koridor acildi
         icMekanlar[0].dekorEkle("temizlikciBtn.png", 55, 405, 68, 146);
@@ -257,7 +259,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
 
         // VROOM OFISI: kasa ve orta masa/sandalyeler daraltildi
         icMekanlar[4].dekorGizle("kasaBtn.png");
-        icMekanlar[4].dekorEkle("kurtBtn.png", 200, 120, 104, 186);
+        icMekanlar[4].dekorEkle("kurtBtn.png", 200, 100, 104, 186);
         icMekanlar[4].engelEkle(new Rectangle(10, 145, 75, 70));
         icMekanlar[4].engelEkle(new Rectangle(135, 195, 250, 105));
 
@@ -1153,7 +1155,7 @@ public class GamePanel extends JPanel implements KeyListener, MouseListener, Mou
         hikayeAkisi.sifirla();
         diyalogYonetici.temizle();
         icMekanlar[4].dekorGizle("kasaBtn.png");
-        icMekanlar[4].dekorEkle("kurtBtn.png", 18, 150, 104, 186);
+        icMekanlar[4].dekorEkle("kurtBtn.png", 35, 118, 92, 165);
         icMekanlar[4].engelEkle(new Rectangle(5, 150, 95, 85));
         envanterEsya.clear();
         for (int i = 0; i < panoEsya.length; i++) panoEsya[i] = null;
