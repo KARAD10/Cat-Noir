@@ -137,4 +137,4 @@ sudo pacman -S ffmpeg
 
 Oracle'dan Java 27+ kurulmuş olması gerekir, aksi halde `javac` çalışmayacaktır.
 
-# Herkese kolaylıklar dilerim. <sub>Sude T.</sub>
+# Herkese kolaylıklar dilerim.                               <sub>Sude T.</sub>
